@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import { LocaleSwitcher } from "@/components/LocaleSwitcher";
 import { NavLinks } from "@/components/dashboard/NavLinks";
@@ -87,10 +88,15 @@ export default async function DashboardShell({ children }: LayoutProps<"/dashboa
     <div data-dashboard className="flex flex-1 flex-col md:flex-row">
       {/* Sidebar (md and up) */}
       <aside className="hidden md:sticky md:top-0 md:flex md:h-dvh md:w-60 md:shrink-0 md:flex-col md:gap-6 md:border-r md:border-neutral-200 md:p-4">
-        <div className="flex items-center gap-3">
+        {/* Logo + name lead back to the home screen. */}
+        <Link
+          href="/"
+          aria-label={`${shop.name}: ${t("home")}`}
+          className="-m-1 flex items-center gap-3 rounded-xl p-1 hover:bg-neutral-100"
+        >
           <ShopMark name={shop.name} logoUrl={shop.logoUrl} />
-          <p className="min-w-0 flex-1 truncate font-semibold">{shop.name}</p>
-        </div>
+          <span className="min-w-0 flex-1 truncate font-semibold">{shop.name}</span>
+        </Link>
         <NavLinks variant="side" label={t("navLabel")} />
         <div className="mt-auto flex flex-col gap-2">
           <a
@@ -120,8 +126,14 @@ export default async function DashboardShell({ children }: LayoutProps<"/dashboa
       <div className="flex min-w-0 flex-1 flex-col">
         {/* Header (phones) */}
         <header className="sticky top-0 z-30 flex h-14 items-center gap-2 border-b border-neutral-200 bg-white pr-1 pl-3 md:hidden">
-          <ShopMark name={shop.name} logoUrl={shop.logoUrl} />
-          <p className="min-w-0 flex-1 truncate font-semibold">{shop.name}</p>
+          <Link
+            href="/"
+            aria-label={`${shop.name}: ${t("home")}`}
+            className="flex min-h-11 min-w-0 flex-1 items-center gap-2 rounded-full active:opacity-70"
+          >
+            <ShopMark name={shop.name} logoUrl={shop.logoUrl} />
+            <span className="min-w-0 truncate font-semibold">{shop.name}</span>
+          </Link>
           <a
             href={shop.siteUrl}
             target="_blank"

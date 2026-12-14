@@ -527,7 +527,8 @@ LOCKED`) **before** the app sends. A failed send is logged by the app and not re
 
 - **Context:** After signing in the owner landed straight in the calendar. The user wants a
   start screen first, with one big button per section, and to go there only after choosing.
-- **Decision:** `/` is a home screen (`HomeTiles`: calendar, services, staff, settings);
+- **Decision:** `/` is a home screen (`HomeTiles`: one centred column of large buttons for calendar, services,
+  staff and settings);
   the calendar moved to `/calendar` (`calendarHref`, `usePendingCalendarQuery`, the booking
   form's back links and `NAV_ITEMS` follow). Sign-in still goes to `/`, so it lands on the
   home screen. The bottom tab bar is hidden on `/` and shown on every section page, so moving

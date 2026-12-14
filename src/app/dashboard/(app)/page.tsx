@@ -9,8 +9,8 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 /**
- * Home screen "/": where the owner lands after signing in. Four tiles, one
- * per section (calendar, services, staff, settings); the bottom tab bar is
+ * Home screen "/": where the owner lands after signing in. Four large buttons in one
+ * centred column, one per section (calendar, services, staff, settings); the bottom tab bar is
  * left out here (NavLinks) and appears on every section page. Old calendar
  * links ("/?view=…&date=…", before the calendar moved to /calendar) are
  * forwarded there.
@@ -27,8 +27,9 @@ export default async function DashboardHome({ searchParams }: PageProps<"/dashbo
   }
   const t = await getTranslations("dashboard.home");
   return (
-    <div className="flex flex-col gap-4">
-      <h1 className="text-xl font-semibold">{t("heading")}</h1>
+    // Centred both ways in the space between the header and the bottom of the screen.
+    <div className="mx-auto flex min-h-[calc(100dvh-11rem)] w-full max-w-md flex-col justify-center gap-5 md:min-h-[calc(100dvh-6rem)]">
+      <h1 className="text-center text-xl font-semibold">{t("heading")}</h1>
       <HomeTiles />
     </div>
   );

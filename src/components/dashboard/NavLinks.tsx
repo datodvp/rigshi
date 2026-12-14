@@ -132,25 +132,35 @@ export function NavLinks({ variant, label }: { variant: "bottom" | "side"; label
   );
 }
 
-/** Home screen ("/"): the four sections as big tiles, two per row. */
+/** Home screen ("/"): the four sections as one centred column of large buttons. */
 export function HomeTiles() {
   const t = useTranslations("dashboard.nav");
   const th = useTranslations("dashboard.home");
   return (
-    <ul className="grid grid-cols-2 gap-3 md:grid-cols-4">
+    <ul className="flex w-full flex-col gap-3">
       {NAV_ITEMS.map((item) => (
         <li key={item.key}>
           <Link
             href={item.href}
-            className="flex h-full min-h-40 flex-col justify-between gap-4 rounded-2xl border border-neutral-200 bg-white p-4 shadow-sm active:scale-[0.98] active:bg-neutral-50 md:hover:border-neutral-400"
+            className="group flex min-h-20 items-center gap-4 rounded-2xl border border-neutral-200 bg-white p-4 shadow-sm transition active:scale-[0.98] active:bg-neutral-50 md:hover:border-neutral-400 md:hover:shadow-md"
           >
-            <span className="flex size-12 items-center justify-center rounded-full bg-neutral-900 text-white">
+            <span className="flex size-12 shrink-0 items-center justify-center rounded-full bg-neutral-900 text-white">
               {item.icon}
             </span>
-            <span className="flex flex-col gap-1">
+            <span className="flex min-w-0 flex-1 flex-col gap-0.5">
               <span className="text-lg leading-tight font-semibold">{t(item.key)}</span>
               <span className="text-sm leading-snug text-neutral-500">{th(item.key)}</span>
             </span>
+            <svg
+              viewBox="0 0 24 24"
+              className="size-5 shrink-0 text-neutral-400 transition group-hover:translate-x-0.5"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth={2}
+              aria-hidden
+            >
+              <path d="M9 5l7 7-7 7" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
           </Link>
         </li>
       ))}

@@ -124,7 +124,8 @@
       "navLabel": "Main menu",
       "openSite": "Open booking site",
       "signOut": "Sign out",
-      "inactiveBanner": "Your shop is currently switched off: customers can't book online. Please contact us for details."
+      "inactiveBanner": "Your shop is currently switched off: customers can't book online. Please contact us for details.",
+      "home": "Home"
     },
     "login": {
       "metaTitle": "Sign in",
