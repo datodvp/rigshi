@@ -203,7 +203,7 @@ export async function setShopStatus(input: {
 
 /**
  * Page loader for "/shops/new": the slug URL with a "{slug}" placeholder
- * (e.g. "https://{slug}.urigod.ge", "http://{slug}.localhost:3000") for the
+ * (e.g. "https://{slug}.rigshi.ge", "http://{slug}.localhost:3000") for the
  * live preview under the slug field.
  */
 export async function slugSiteUrlPattern(): Promise<string> {

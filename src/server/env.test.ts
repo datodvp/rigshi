@@ -73,8 +73,8 @@ describe("serverEnvSchema", () => {
     expect(serverEnvSchema.parse(base).PLATFORM_DOMAINS).toEqual([]);
     expect(serverEnvSchema.parse({ ...base, PLATFORM_DOMAINS: "" }).PLATFORM_DOMAINS).toEqual([]);
     expect(
-      serverEnvSchema.parse({ ...base, PLATFORM_DOMAINS: " Urigod.com, ,urigod.net. ,bad value" })
+      serverEnvSchema.parse({ ...base, PLATFORM_DOMAINS: " Rigshi.com, ,rigshi.net. ,bad value" })
         .PLATFORM_DOMAINS,
-    ).toEqual(["urigod.com", "urigod.net", "bad value"]);
+    ).toEqual(["rigshi.com", "rigshi.net", "bad value"]);
   });
 });

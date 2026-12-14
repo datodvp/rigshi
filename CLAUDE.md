@@ -1,8 +1,8 @@
 @AGENTS.md
 
-# Urigod: guide for AI sessions
+# Rigshi: guide for AI sessions
 
-Urigod is a white-label online booking SaaS for barbershops and beauty salons in Georgia.
+Rigshi is a white-label online booking SaaS for barbershops and beauty salons in Georgia.
 It has one Next.js 16 app, one Supabase (Postgres) database, and many shops. Each shop is served on
 its own domain. Georgian is the default language, English the second. Money is ₾ (GEL), the time
 zone is `Asia/Tbilisi`, and phones are Georgian mobiles (+995 5XX XXX XXX).

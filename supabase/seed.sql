@@ -192,7 +192,7 @@ values ('00000000-0000-4000-8000-0000000000d1', '00000000-0000-4000-8000-0000000
 
 -- ---------------------------------------------------------------------------
 -- Platform super admin login (LOCAL ONLY, test credentials):
---   email admin@urigod.test, password demo-admin-pass
+--   email admin@rigshi.test, password demo-admin-pass
 -- Same shape as the owner above; listed in platform_admins, owns no shop.
 -- Sign in at http://admin.localhost:3000/login.
 -- ---------------------------------------------------------------------------
@@ -203,7 +203,7 @@ insert into auth.users (
   email_change_token_current, phone_change, phone_change_token, reauthentication_token
 ) values (
   '00000000-0000-0000-0000-000000000000', '00000000-0000-4000-8000-0000000000e1',
-  'authenticated', 'authenticated', 'admin@urigod.test',
+  'authenticated', 'authenticated', 'admin@rigshi.test',
   extensions.crypt('demo-admin-pass', extensions.gen_salt('bf')), now(),
   '{"provider": "email", "providers": ["email"]}', '{}', now(), now(),
   '', '', '', '', '', '', '', ''
@@ -214,7 +214,7 @@ insert into auth.identities (
 ) values (
   '00000000-0000-4000-8000-0000000000e1', '00000000-0000-4000-8000-0000000000e1',
   '00000000-0000-4000-8000-0000000000e1', 'email',
-  '{"sub": "00000000-0000-4000-8000-0000000000e1", "email": "admin@urigod.test", "email_verified": true}',
+  '{"sub": "00000000-0000-4000-8000-0000000000e1", "email": "admin@rigshi.test", "email_verified": true}',
   now(), now(), now()
 );
 
@@ -223,7 +223,7 @@ values ('00000000-0000-4000-8000-0000000000e1');
 
 -- ---------------------------------------------------------------------------
 -- Reminder job Vault secrets (LOCAL ONLY, test values).
--- pg_cron's 'urigod-reminders' job calls public.trigger_reminder_job(), which
+-- pg_cron's 'rigshi-reminders' job calls public.trigger_reminder_job(), which
 -- POSTs to this URL with "Authorization: Bearer <secret>". The secret must equal
 -- CRON_SECRET in .env.local. host.docker.internal reaches the Next dev server on
 -- the host from inside the database container. Upsert by name, so re-running the

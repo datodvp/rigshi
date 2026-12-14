@@ -49,7 +49,7 @@ export const serverEnvSchema = z.object({
   VERCEL_TEAM_ID: z.preprocess(trimmedOrUnset, z.string().optional()),
   /**
    * Extra platform domains no shop may use as a custom domain (with all
-   * subdomains), comma separated, e.g. "urigod.com,urigod.net". ROOT_DOMAIN,
+   * subdomains), comma separated, e.g. "rigshi.com,rigshi.net". ROOT_DOMAIN,
    * vercel.app and vercel.com are always refused. Never fails: anything that
    * isn't a string means an empty list; entries are trimmed and lowercased.
    */

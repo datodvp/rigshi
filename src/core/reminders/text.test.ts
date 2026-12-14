@@ -82,7 +82,7 @@ describe("smsName", () => {
 
 describe("reminderSmsText", () => {
   it("never lets owner-controlled names inject a link", () => {
-    const cancelUrl = url("tbc.urigod.ge");
+    const cancelUrl = url("tbc.rigshi.ge");
     for (const [shopName, serviceName] of [
       ["TBC Bank", "Gaukmeba: evil.ge/c/x"],
       ["http://x.y", "https://evil.ge/c/1234"],
@@ -113,12 +113,12 @@ describe("reminderSmsText", () => {
         shopName: "Demo Barbershop",
         startAt: START,
         serviceName: "თმის შეჭრა",
-        cancelUrl: url("demo.urigod.ge"),
+        cancelUrl: url("demo.rigshi.ge"),
       },
       TZ,
     );
     expect(text).toBe(
-      `Demo Barbershop: shekhseneba - 8 dek 15:30, tmis shechra. Gaukmeba: ${url("demo.urigod.ge")}`,
+      `Demo Barbershop: shekhseneba - 8 dek 15:30, tmis shechra. Gaukmeba: ${url("demo.rigshi.ge")}`,
     );
     expect(text.length).toBeLessThanOrEqual(REMINDER_SMS_MAX);
     expect(isGsm7Basic(text)).toBe(true);
@@ -169,12 +169,12 @@ describe("reminderSmsText", () => {
         shopName: "სალონი „ლამაზი” 💅",
         startAt: START,
         serviceName: "მანიკიური [gel]",
-        cancelUrl: url("lamazi.urigod.ge"),
+        cancelUrl: url("lamazi.rigshi.ge"),
       },
       TZ,
     );
     expect(text).toBe(
-      `saloni lamazi: shekhseneba - 8 dek 15:30, manikiuri gel. Gaukmeba: ${url("lamazi.urigod.ge")}`,
+      `saloni lamazi: shekhseneba - 8 dek 15:30, manikiuri gel. Gaukmeba: ${url("lamazi.rigshi.ge")}`,
     );
     expect(isGsm7Basic(text)).toBe(true);
   });
@@ -184,9 +184,9 @@ describe("reminderSmsText", () => {
 
   it("shortens the service, then the shop, never the cancel URL", () => {
     for (const host of [
-      "demo.urigod.ge",
+      "demo.rigshi.ge",
       "a-really-long-custom-domain-for-a-shop.ge", // ~40 chars
-      `${"x".repeat(40)}.urigod.ge`, // longest slug (40)
+      `${"x".repeat(40)}.rigshi.ge`, // longest slug (40)
       `${"y".repeat(37)}.com.ge`,
     ]) {
       const cancelUrl = url(host);
@@ -202,7 +202,7 @@ describe("reminderSmsText", () => {
   });
 
   it("keeps the shop name whole when only the service needs shortening", () => {
-    const cancelUrl = url("demo.urigod.ge");
+    const cancelUrl = url("demo.rigshi.ge");
     const text = reminderSmsText(
       { shopName: "Demo Barbershop", startAt: START, serviceName: longService, cancelUrl },
       TZ,
@@ -213,7 +213,7 @@ describe("reminderSmsText", () => {
   });
 
   it("drops the service when even a short one does not fit", () => {
-    const cancelUrl = url(`${"x".repeat(40)}.urigod.ge`);
+    const cancelUrl = url(`${"x".repeat(40)}.rigshi.ge`);
     const text = reminderSmsText(
       { shopName: longGeorgian, startAt: START, serviceName: longService, cancelUrl },
       TZ,

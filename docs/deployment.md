@@ -4,9 +4,11 @@ What has to be set up by hand before the pilot runs on real domains. The code ne
 steps itself. Each item links to the doc with the details. Nothing here has been done yet (as of
 Milestone 7).
 
-**Progress:** 2026-12-08: Supabase project `Urigod` (ref `cynpojrgvzwandhhtlzn`, linked in
+**Progress:** 2026-12-14: product renamed Urigod → Rigshi (D-40); domain `rigshi.ge` bought; `ROOT_DOMAIN=rigshi.ge` in `.env.vercel-production` (Vercel still has `urigod.ge` until it is changed). Renaming the GitHub repo, Vercel project and Supabase project name is a manual step (D-40); the names below are the ones from before the rename.
+
+2026-12-08: Supabase project `Urigod` (ref `cynpojrgvzwandhhtlzn`, linked in
 `supabase/.temp`) created; all 12 migrations pushed with `npx supabase db push --remote`;
-checked: 14 public tables, all with RLS, cron jobs `urigod-reminders` and `urigod-cleanup`, bucket
+checked: 14 public tables, all with RLS, cron jobs `urigod-reminders` and `urigod-cleanup` (renamed to `rigshi-*` by `20261214000001_rename_rigshi.sql`), bucket
 `media`, no seed data, no users. `supabase db advisors` reports 3 expected warnings (SECURITY
 DEFINER functions callable by `authenticated`: `create_booking` for owner manual bookings,
 `has_shop_access` and `is_platform_admin` used by RLS policies). Auth settings set by hand.
@@ -16,7 +18,7 @@ repository `github.com/datodvp/urigod` (git remote `origin`; the organization re
 `org`): every push to `main` deploys to production; `.vercelignore` keeps `.env*` out of CLI uploads), 6 production variables, live at `https://urigod.vercel.app`
 (answers 404 there: that host is no shop). First request failed with 42501 until
 `20261211000001_explicit_grants.sql` (D-39); production privileges now equal local ones. Still to
-do: domain, admin user, Vault secrets, SMS provider, Pro plan before paying shops.
+do: domain setup, admin user, Vault secrets, SMS provider, Pro plan before paying shops.
 
 ## 1. Supabase project
 
@@ -24,14 +26,14 @@ do: domain, admin user, Vault secrets, SMS provider, Pro plan before paying shop
   `npx supabase link` + `npx supabase db push`. **Never run `seed.sql` in production** (it creates
   the local test logins).
 - **Auth settings** (dashboard → Authentication): see security.md "Production auth settings"
-  (signup off, Site URL `https://app.urigod.ge`, redirect URLs, `otp_expiry` 86400, confirm email
+  (signup off, Site URL `https://app.rigshi.ge`, redirect URLs, `otp_expiry` 86400, confirm email
   off, minimum password length 12+, **MFA → TOTP enabled**, D-34, **Require current password on
   update = on** (Authentication → Providers → Email; without it any owner or admin access token can
   change the password without knowing the old one, M7 review finding 1). Raise `PASSWORD_MIN_LENGTH` in
   `src/lib/dashboard-contract.ts` to match.
 - **Platform admin**: create the user in Authentication → Users (a long unique password), then
   `insert into public.platform_admins (user_id) values ('<uuid>');` in the SQL editor. **Right
-  away, from a trusted device**, sign in on `https://admin.urigod.ge` and enroll the authenticator
+  away, from a trusted device**, sign in on `https://admin.rigshi.ge` and enroll the authenticator
   app (`/mfa`): until then anyone with the password can enroll their own factor. Then check in the
   SQL editor that exactly one verified factor exists, and repeat this check from time to time (a
   stolen aal2 session could add a second one):
@@ -42,7 +44,7 @@ do: domain, admin user, Vault secrets, SMS provider, Pro plan before paying shop
   ```
 
 - **Vault secrets** for the reminder job: data-model.md "Vault secrets"
-  (`reminder_job_url` = `https://app.urigod.ge/api/cron/reminders`, `reminder_job_secret` = a
+  (`reminder_job_url` = `https://app.rigshi.ge/api/cron/reminders`, `reminder_job_secret` = a
   random 32+ char value, the same as `CRON_SECRET`).
 - **Backups:** the Pro plan keeps daily backups for 7 days. Point-in-time recovery is a paid
   add-on; decide before the pilot (roadmap.md open items).
@@ -51,11 +53,11 @@ do: domain, admin user, Vault secrets, SMS provider, Pro plan before paying shop
 
 - Environment variables (architecture.md "Environment", template `.env.example`):
   `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SECRET_KEY`,
-  `ROOT_DOMAIN=urigod.ge`, `OTP_SECRET` (new random value, never the local one), `CRON_SECRET`,
+  `ROOT_DOMAIN=rigshi.ge`, `OTP_SECRET` (new random value, never the local one), `CRON_SECRET`,
   `SMS_PROVIDER` (see 4), `VERCEL_TOKEN` + `VERCEL_PROJECT_ID` (+ `VERCEL_TEAM_ID`) for custom
   domains, optional `PLATFORM_DOMAINS`.
-- Domains: `urigod.ge`, `www.urigod.ge`, `app.urigod.ge`, `admin.urigod.ge` and the wildcard
-  `*.urigod.ge` (shop subdomains; needs Vercel nameservers for the wildcard certificate). Shops'
+- Domains: `rigshi.ge`, `www.rigshi.ge`, `app.rigshi.ge`, `admin.rigshi.ge` and the wildcard
+  `*.rigshi.ge` (shop subdomains; needs Vercel nameservers for the wildcard certificate). Shops'
   own domains are added by the admin panel through the Vercel API (features/super-admin.md).
 - The first live use of the Vercel domains API is untested (features/super-admin.md "Known gaps"):
   try it with one test domain before giving it to a shop.
@@ -63,7 +65,7 @@ do: domain, admin user, Vault secrets, SMS provider, Pro plan before paying shop
 ## 3. Monitoring (free)
 
 - Add an uptime monitor (any free service, e.g. UptimeRobot) for
-  `https://app.urigod.ge/api/health` every 5 minutes. It answers 503 when the reminder job has
+  `https://app.rigshi.ge/api/health` every 5 minutes. It answers 503 when the reminder job has
   not run for 15 minutes or the database is unreachable (D-36, features/reminders.md).
 - The admin overview shows a red banner in the same case.
 - Search Vercel logs for `ALERT:` lines from time to time (SMS caps hit, broken config).
@@ -86,4 +88,4 @@ sent until a real provider is added. To add one (e.g. a Georgian bulk SMS servic
 
 - Book once on a shop page with a real phone, cancel with the SMS link, and check that a reminder
   arrives (bookings more than the reminder lead time ahead).
-- Check `https://app.urigod.ge/api/health` answers 200 a few minutes after deployment.
+- Check `https://app.rigshi.ge/api/health` answers 200 a few minutes after deployment.

@@ -6,7 +6,7 @@ describe("shopSiteUrl", () => {
     expect(
       shopSiteUrl(
         { slug: "madmen", customDomain: "madmen.ge", domainStatus: "verified" },
-        { rootDomain: "urigod.ge", requestHost: "app.urigod.ge", development: false },
+        { rootDomain: "rigshi.ge", requestHost: "app.rigshi.ge", development: false },
       ),
     ).toBe("https://madmen.ge");
   });
@@ -15,9 +15,9 @@ describe("shopSiteUrl", () => {
     expect(
       shopSiteUrl(
         { slug: "madmen", customDomain: null, domainStatus: null },
-        { rootDomain: "urigod.ge", requestHost: "app.urigod.ge:8443", development: false },
+        { rootDomain: "rigshi.ge", requestHost: "app.rigshi.ge:8443", development: false },
       ),
-    ).toBe("https://madmen.urigod.ge");
+    ).toBe("https://madmen.rigshi.ge");
   });
 
   it("uses http and the dashboard's port in development", () => {
@@ -68,9 +68,9 @@ describe("shopSiteUrl with an explicit port (reminder job, no request)", () => {
     expect(
       shopSiteUrl(
         { slug: "demo", customDomain: null, domainStatus: null },
-        { rootDomain: "urigod.ge", port: 3000, development: false },
+        { rootDomain: "rigshi.ge", port: 3000, development: false },
       ),
-    ).toBe("https://demo.urigod.ge");
+    ).toBe("https://demo.rigshi.ge");
     expect(
       shopSiteUrl(
         { slug: "demo", customDomain: "demo.ge", domainStatus: "verified" },
@@ -108,9 +108,9 @@ describe("shopSiteUrl and the domain status (only verified custom domains are us
       expect(
         shopSiteUrl(
           { slug: "madmen", customDomain: "madmen.ge", domainStatus },
-          { rootDomain: "urigod.ge", development: false },
+          { rootDomain: "rigshi.ge", development: false },
         ),
-      ).toBe("https://madmen.urigod.ge");
+      ).toBe("https://madmen.rigshi.ge");
     }
     expect(
       shopSiteUrl(
@@ -125,11 +125,11 @@ describe("dashboardAppUrl", () => {
   it("is https://app.{root} in production", () => {
     expect(
       dashboardAppUrl({
-        rootDomain: "urigod.ge",
+        rootDomain: "rigshi.ge",
         development: false,
-        requestHost: "admin.urigod.ge:8443",
+        requestHost: "admin.rigshi.ge:8443",
       }),
-    ).toBe("https://app.urigod.ge");
+    ).toBe("https://app.rigshi.ge");
   });
 
   it("is http://app.{root}:{port} in development (request port first, then the explicit port)", () => {

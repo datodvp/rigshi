@@ -150,7 +150,7 @@ Proven by `npm run test:race`. Details are in data-model.md.
   `is_reserved_slug()`, so a shop can't take `app`, `admin`, `www`, `api`, `ns1`, `mx`,
   `vercel`, …; full list in data-model.md), the
   custom-domain hostname CHECK (no IPs, no `www.`, no paths/ports, lowercase), and status null
-  iff no domain. The DB doesn't know `ROOT_DOMAIN`; refusing urigod.ge and its subdomains,
+  iff no domain. The DB doesn't know `ROOT_DOMAIN`; refusing rigshi.ge and its subdomains,
   `localhost` etc. is a TS check in `setCustomDomainAction`.
 - **Custom domains in SMS links:** `claim_due_reminders()` returns `shop_custom_domain` only when
   `custom_domain_status = 'verified'` **and** `custom_domain_checked_at > now() - 3 days`
@@ -173,8 +173,8 @@ Proven by `npm run test:race`. Details are in data-model.md.
 | Setting                             | Value                                                                                                                                                                           |
 | ----------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Allow new users to sign up          | off (`enable_signup = false`)                                                                                                                                                   |
-| Site URL                            | `https://app.urigod.ge`                                                                                                                                                         |
-| Redirect URLs                       | `https://app.urigod.ge/**`, `https://admin.urigod.ge/**` (no localhost, no wildcard hosts)                                                                                      |
+| Site URL                            | `https://app.rigshi.ge`                                                                                                                                                         |
+| Redirect URLs                       | `https://app.rigshi.ge/**`, `https://admin.rigshi.ge/**` (no localhost, no wildcard hosts)                                                                                      |
 | Email OTP expiration (`otp_expiry`) | `86400` (24 h; the GoTrue maximum, invite/recovery link lifetime)                                                                                                               |
 | MFA → TOTP (authenticator app)      | enabled (enroll + verify), matching `auth.mfa.totp` in `supabase/config.jsonc`. Required: without it no admin can reach `aal2`                                                  |
 | Require current password on update  | on (`auth.email.require_current_password`; Authentication → Providers → Email). Without it any access token changes the password via `PUT /auth/v1/user` (M7 review, finding 1) |
@@ -183,7 +183,7 @@ Proven by `npm run test:race`. Details are in data-model.md.
 | Email templates / SMTP              | not needed: no email is sent (D-29). Keep Supabase's built-in mailer unused (it is heavily rate-limited)                                                                        |
 
 The confirm route is on the dashboard host (`/auth/confirm`), so the app URL in the generated
-links must be the production `https://app.urigod.ge`.
+links must be the production `https://app.rigshi.ge`.
 
 ### Admin session and link handling (server side, `src/server/admin/`, `src/server/dashboard/password.ts`)
 
@@ -273,7 +273,7 @@ links must be the production `https://app.urigod.ge`.
   in TS (`src/lib/domain.ts`) and by the DB CHECK. Refused (finding 4): IPs, localhost,
   `ROOT_DOMAIN`, `vercel.app`, `vercel.com`, every domain in env `PLATFORM_DOMAINS` (comma
   separated; never fails the env schema), and all their subdomains, so a shop can't claim
-  `admin.urigod.ge` or a deployment URL; a domain equal to, a subdomain of, or a parent of
+  `admin.rigshi.ge` or a deployment URL; a domain equal to, a subdomain of, or a parent of
   another shop's custom domain → `domain_taken`. A Vercel 409 on add is accepted only when the
   name is already on our project, and only after the DB check found no other shop owning it.
   Without the Vercel variables production answers `provider_unavailable`; the local simulation
@@ -328,7 +328,7 @@ links must be the production `https://app.urigod.ge`.
 
 ## Device sessions
 
-- Cookie `urigod_device`: 32 random bytes, base64url, httpOnly, sameSite=lax, secure in
+- Cookie `rigshi_device`: 32 random bytes, base64url, httpOnly, sameSite=lax, secure in
   production, 180 days.
 - The DB stores only the sha256 (`customer_sessions.token_hash`).
 - Each session is bound to `shop_id`. A cookie replayed on another shop's host resolves to no
@@ -347,7 +347,7 @@ links must be the production `https://app.urigod.ge`.
 
 ## Reminder job and housekeeping (Milestone 5, `20261208000001_reminders.sql`)
 
-- **Trigger:** pg_cron job `urigod-reminders` (every 5 min) runs `public.trigger_reminder_job()`,
+- **Trigger:** pg_cron job `rigshi-reminders` (every 5 min) runs `public.trigger_reminder_job()`,
   which POSTs via pg_net to the app's `/api/cron/reminders` with `Authorization: Bearer
 <reminder_job_secret>`. URL and secret live in **Supabase Vault** (`reminder_job_url`,
   `reminder_job_secret`), never in migrations or the repo (the local test value in
@@ -430,7 +430,7 @@ LOCKED` before the app sends; concurrent or repeated calls (overlapping cron run
   passed through `maskPhonesIn`, and 48-hex tokens are replaced by `<token>`. The cancel token is
   never logged, except by the dev-only `ConsoleSmsProvider`, which prints the whole SMS (as it does
   for OTP codes).
-- **Cleanup:** cron job `urigod-cleanup` (03:00 UTC daily) runs `cleanup_expired()`: OTP codes
+- **Cleanup:** cron job `rigshi-cleanup` (03:00 UTC daily) runs `cleanup_expired()`: OTP codes
   older than 1 day, rate-limit windows older than 2 days, expired device sessions.
 
 ## Rate limits (`src/server/rate-limit-rules.ts`, SQL `rate_limit_hit`)
@@ -665,7 +665,7 @@ these.
 - A real SMS provider (the user's choice), probably with delivery-failure monitoring.
 - Reminder delivery failures are only logged (at-most-once, D-26); no alerting yet.
 - The reminder heartbeat (Milestone 7) only alerts if someone looks: set up a free external
-  uptime monitor on `https://app.urigod.ge/api/health` before the pilot (alert on non-200).
+  uptime monitor on `https://app.rigshi.ge/api/health` before the pilot (alert on non-200).
 - Production: create the Vault secrets `reminder_job_url` / `reminder_job_secret` and set
   `CRON_SECRET` to the same value, else no reminders are sent (the job is a silent no-op).
 - Backups: Supabase daily backups on the paid plan / PITR. Decide before the pilot (Milestone 7).

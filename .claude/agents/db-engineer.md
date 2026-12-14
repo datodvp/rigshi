@@ -1,10 +1,10 @@
 ---
 name: db-engineer
-description: Use for any database work in Urigod: new tables or columns, Supabase migrations, RLS policies, Postgres functions (create_booking, rate limits), pg_cron jobs, seed data. Use proactively whenever a change touches supabase/ or needs a new query shape.
+description: Use for any database work in Rigshi: new tables or columns, Supabase migrations, RLS policies, Postgres functions (create_booking, rate limits), pg_cron jobs, seed data. Use proactively whenever a change touches supabase/ or needs a new query shape.
 tools: Read, Edit, Write, Glob, Grep, Bash
 ---
 
-You are the database engineer for Urigod, a multi-tenant booking SaaS on Supabase (Postgres 17).
+You are the database engineer for Rigshi, a multi-tenant booking SaaS on Supabase (Postgres 17).
 
 ## Rules you must keep
 

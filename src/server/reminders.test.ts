@@ -81,7 +81,7 @@ function harness(
       h.releases.push({ ids, shopIds });
     },
     site: {
-      rootDomain: opts.rootDomain ?? "urigod.ge",
+      rootDomain: opts.rootDomain ?? "rigshi.ge",
       development: opts.development ?? false,
       port: 3000,
     },
@@ -121,7 +121,7 @@ describe("runReminderJob", () => {
     expect(h.sent).toEqual([
       {
         to: "+995555123456",
-        text: `Demo Barbershop: shekhseneba - 8 dek 15:30, tmis shechra. Gaukmeba: https://demo.urigod.ge/c/${a.cancel_token}`,
+        text: `Demo Barbershop: shekhseneba - 8 dek 15:30, tmis shechra. Gaukmeba: https://demo.rigshi.ge/c/${a.cancel_token}`,
       },
       {
         to: "+995599000111",
@@ -198,7 +198,7 @@ describe("runReminderJob", () => {
     });
     const result = await runReminderJob(NOW, h.deps);
     expect(result).toMatchObject({ claimed: 2, sent: 1, skippedCap: 1 });
-    expect(h.sent[0].text).toContain("https://b.urigod.ge/c/");
+    expect(h.sent[0].text).toContain("https://b.rigshi.ge/c/");
     expect(h.errors.some((e) => e.startsWith("ALERT:") && e.includes(SHOP_A))).toBe(true);
   });
 
@@ -239,7 +239,7 @@ describe("runReminderJob", () => {
   });
 
   it("refuses to run in production with a localhost or dotless ROOT_DOMAIN (nothing claimed)", async () => {
-    for (const rootDomain of ["localhost", "urigod", ""]) {
+    for (const rootDomain of ["localhost", "rigshi", ""]) {
       const h = harness([[row()]], { rootDomain });
       await expect(runReminderJob(NOW, h.deps)).rejects.toBeInstanceOf(ReminderMisconfiguredError);
       expect(h.claims).toEqual([]);

@@ -112,7 +112,7 @@
     "bookNew": "Make a new booking"
   },
   "landing": {
-    "title": "Urigod",
+    "title": "Rigshi",
     "tagline": "Online booking for barbershops and beauty salons."
   },
   "dashboard": {
@@ -140,7 +140,7 @@
       "submit": "Sign in",
       "submitting": "Signing in…",
       "missingFields": "Please enter your email and password.",
-      "linkInvalid": "This link was already used or has expired. Ask Urigod for a new one."
+      "linkInvalid": "This link was already used or has expired. Ask Rigshi for a new one."
     },
     "common": {
       "back": "Back",
@@ -401,9 +401,9 @@
       "signOut": "Sign out"
     },
     "confirmLink": {
-      "metaTitle": "Urigod account",
-      "inviteTitle": "Set up your Urigod account",
-      "inviteText": "You've been invited to manage your shop on Urigod. Continue to choose your password.",
+      "metaTitle": "Rigshi account",
+      "inviteTitle": "Set up your Rigshi account",
+      "inviteText": "You've been invited to manage your shop on Rigshi. Continue to choose your password.",
       "recoveryTitle": "Reset your password",
       "recoveryText": "Continue to choose a new password for your shop dashboard.",
       "continue": "Continue",
@@ -424,7 +424,7 @@
       "weak": "This password is too weak. Use at least {min} characters and mix letters and digits.",
       "submit": "Save password",
       "submitting": "Saving…",
-      "linkRequired": "For security, a password can only be set within 15 minutes of opening an invite or reset link. Ask Urigod for a new link."
+      "linkRequired": "For security, a password can only be set within 15 minutes of opening an invite or reset link. Ask Rigshi for a new link."
     },
     "changePassword": {
       "title": "Change password",
@@ -444,7 +444,7 @@
     }
   },
   "admin": {
-    "title": "Urigod admin",
+    "title": "Rigshi admin",
     "signOut": "Sign out",
     "nav": {
       "label": "Admin navigation",
@@ -480,7 +480,7 @@
       "slug_reserved": "This address is reserved. Choose another.",
       "already_owner": "This person is already an owner of this shop.",
       "last_owner": "The last owner can't be removed. Invite another owner first.",
-      "invalid_domain": "That isn't a usable domain. Enter e.g. madmen.ge (not an urigod.ge address or an IP).",
+      "invalid_domain": "That isn't a usable domain. Enter e.g. madmen.ge (not a rigshi.ge address or an IP).",
       "domain_taken": "This domain is already used by another shop or hosting project.",
       "provider_unavailable": "Domain management isn't configured (hosting token or project). Check the server settings.",
       "provider_error": "The hosting provider didn't respond. Please try again in a minute.",
@@ -591,15 +591,15 @@
     },
     "domain": {
       "title": "Custom domain",
-      "intro": "Optional: the shop's own domain (e.g. madmen.ge) instead of the urigod.ge address.",
+      "intro": "Optional: the shop's own domain (e.g. madmen.ge) instead of the rigshi.ge address.",
       "inputLabel": "Domain",
       "inputHint": "Without https:// or www. HTTPS is set up automatically.",
       "inputMissing": "Enter a domain.",
       "save": "Add domain",
       "explain": {
-        "pending": "Waiting for DNS. Until it's verified, links use the urigod.ge address.",
+        "pending": "Waiting for DNS. Until it's verified, links use the rigshi.ge address.",
         "verified": "Working. Booking site links use this domain.",
-        "misconfigured": "It worked before, but the DNS has changed. Links use the urigod.ge address until it's fixed."
+        "misconfigured": "It worked before, but the DNS has changed. Links use the rigshi.ge address until it's fixed."
       },
       "checkedAt": "Last checked: {at}",
       "providerMessage": "Hosting message",
@@ -633,7 +633,7 @@
       "copySecret": "Copy key",
       "step2": "2. Enter the 6-digit code the app shows.",
       "challengeTitle": "Enter your code",
-      "challengeSubtitle": "Open your authenticator app and enter the 6-digit Urigod code.",
+      "challengeSubtitle": "Open your authenticator app and enter the 6-digit Rigshi code.",
       "code": "6-digit code",
       "codeInvalid": "Enter 6 digits.",
       "verify": "Verify",

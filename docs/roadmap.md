@@ -41,7 +41,7 @@ set the production Auth settings (password length 12+, captcha); see security.md
 
 Done. See features/reminders.md, D-25 … D-27:
 
-- pg_cron `urigod-reminders` (every 5 min) → `trigger_reminder_job()` → pg_net POST
+- pg_cron `rigshi-reminders` (every 5 min) → `trigger_reminder_job()` → pg_net POST
   `/api/cron/reminders` (bearer `CRON_SECRET` = Vault `reminder_job_secret`) →
   `runReminderJob` → `claim_due_reminders()` (stamps `reminder_sent_at` first: at-most-once) →
   one Latin GSM-7 SMS (≤ 160 chars) with the cancel link via `SmsProvider`.
@@ -49,7 +49,7 @@ Done. See features/reminders.md, D-25 … D-27:
   per shop (block → that reminder is lost), 500 per run. Nothing is claimed without an SMS provider
   or with a broken production `ROOT_DOMAIN`. Owner-supplied names are stripped of link characters
   (`smsName`).
-- Cleanup: pg_cron `urigod-cleanup` (03:00 UTC) runs `cleanup_expired()` (OTP codes, rate-limit
+- Cleanup: pg_cron `rigshi-cleanup` (03:00 UTC) runs `cleanup_expired()` (OTP codes, rate-limit
   windows, expired device sessions).
 - Production setup: Vault secrets `reminder_job_url` / `reminder_job_secret` and `CRON_SECRET`
   in Vercel (same value).
@@ -93,6 +93,13 @@ admin login → /mfa in the browser, cancel 404, health 200, headers.
 
 Still open before the pilot: the SMS provider, production setup (deployment.md: auth settings
 incl. TOTP, Vault secrets, uptime monitor, backups / PITR decision), a live Vercel domain test.
+
+### Rename to Rigshi (2026-12-14)
+
+The product is now **Rigshi** on `rigshi.ge` (D-40): code, texts, docs, seed, tests and the new
+migration `20261214000001_rename_rigshi.sql` (cron job names). Still manual: renaming the GitHub
+repo and organization, the Vercel project/team and the Supabase project name; then the domain
+setup in deployment.md.
 
 ## Open items / known gaps
 

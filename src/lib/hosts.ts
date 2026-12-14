@@ -2,10 +2,10 @@
  * Host classification shared by the proxy (routing) and the server (shop
  * lookup). Pure: no I/O, safe to import anywhere.
  *
- *   urigod.ge, www.urigod.ge  → landing
- *   app.urigod.ge             → dashboard
- *   admin.urigod.ge           → super admin
- *   {slug}.urigod.ge          → shop booking site (by slug)
+ *   rigshi.ge, www.rigshi.ge  → landing
+ *   app.rigshi.ge             → dashboard
+ *   admin.rigshi.ge           → super admin
+ *   {slug}.rigshi.ge          → shop booking site (by slug)
  *   anything else             → shop booking site (by custom domain)
  *
  * Locally ROOT_DOMAIN=localhost, so demo.localhost:3000, app.localhost:3000 …
@@ -37,7 +37,7 @@ export function classifyHost(rawHost: string | null | undefined, rootDomain: str
 
   if (host.endsWith(`.${root}`)) {
     const label = host.slice(0, -(root.length + 1));
-    // Only one label deep, e.g. madmen.urigod.ge (not a.b.urigod.ge).
+    // Only one label deep, e.g. madmen.rigshi.ge (not a.b.rigshi.ge).
     return { kind: "site", lookup: { slug: SLUG_RE.test(label) ? label : "" } };
   }
 
@@ -49,7 +49,7 @@ export function classifyHost(rawHost: string | null | undefined, rootDomain: str
  * True when the host segment of an internal /s/{host} URL (still
  * URL-encoded, as in route params) names the same host as the real request
  * Host header. Guards the internal route tree against direct requests such as
- * localhost:3000/s/othershop.urigod.ge/c/x.png that skip the proxy rewrite.
+ * localhost:3000/s/othershop.rigshi.ge/c/x.png that skip the proxy rewrite.
  */
 export function routeHostMatches(encodedParamHost: string, requestHost: string | null): boolean {
   if (!requestHost) return false;

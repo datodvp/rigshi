@@ -27,7 +27,7 @@ also skips any claimed row whose `start_at ≤ now` (`skippedPast`).
 ### Text format (`src/core/reminders/text.ts#reminderSmsText`)
 
 ```
-Demo Barbershop: shekhseneba - 8 dek 15:30, tmis shechra. Gaukmeba: https://demo.urigod.ge/c/<48 hex>
+Demo Barbershop: shekhseneba - 8 dek 15:30, tmis shechra. Gaukmeba: https://demo.rigshi.ge/c/<48 hex>
 ```
 
 (`shekhseneba` = შეხსენება, "reminder"; `gaukmeba` = გაუქმება, "cancel".) The format is
@@ -52,8 +52,8 @@ Demo Barbershop: shekhseneba - 8 dek 15:30, tmis shechra. Gaukmeba: https://demo
 - Date and time are local in `Asia/Tbilisi` (`localDateOf`, `localMinutesOf` from
   `src/core/availability/time.ts`). Day has no leading zero. Months are `ian feb mar apr mai ivn
 ivl agv sek okt noe dek`.
-- **Length budget.** The fixed text is 41–42 characters with both names (37–38 with neither). URLs are 73 (`https://demo.urigod.ge/c/…`)
-  to 109 characters (40-char slug + `.urigod.ge`). The **cancel URL is never cut.** When the text
+- **Length budget.** The fixed text is 41–42 characters with both names (37–38 with neither). URLs are 73 (`https://demo.rigshi.ge/c/…`)
+  to 109 characters (40-char slug + `.rigshi.ge`). The **cancel URL is never cut.** When the text
   is too long, the steps are, in order:
   1. shorten the service (down to 6 characters);
   2. shorten the shop name (down to 6);
@@ -170,12 +170,12 @@ check after 10 s, 10 s per domain). It never changes the route's response.
     `force-dynamic`, `Cache-Control: no-store`): 200 `{"ok":true}` when fresh, 503
     `{"ok":false}` when stale or the DB read fails (logged `[health] heartbeat read failed`).
     Nothing else in the body. Point a free external uptime monitor at
-    `https://app.urigod.ge/api/health` (alert on non-200).
+    `https://app.rigshi.ge/api/health` (alert on non-200).
   - The admin `(app)` layout shows a red banner when `getJobHealth(now).stale` (rendered by the
     UI; a throw there should not break the admin page).
 
 - **Data flow:**
-  1. pg_cron `urigod-reminders` (`*/5 * * * *`) runs `public.trigger_reminder_job()`, which does a
+  1. pg_cron `rigshi-reminders` (`*/5 * * * *`) runs `public.trigger_reminder_job()`, which does a
      pg_net `POST {reminder_job_url}` with `Authorization: Bearer {reminder_job_secret}`.
   2. The route checks `cronSecretProblem`, then the bearer. `runReminderJob()` then checks
      `ROOT_DOMAIN` (production) and resolves the SMS provider **before claiming**. Claiming marks
@@ -199,7 +199,7 @@ null where id in (…) and shop_id in (…) and reminder_sent_at is not null` (`
 - **DB objects** (owned by `20261208000001_reminders.sql`, see data-model.md):
   `claim_due_reminders(int)` (service_role only, `p_limit` clamped to 1..500),
   `trigger_reminder_job()`, Vault secrets `reminder_job_url` / `reminder_job_secret`, cron jobs
-  `urigod-reminders` and `urigod-cleanup`, column `bookings.reminder_sent_at`.
+  `rigshi-reminders` and `rigshi-cleanup`, column `bookings.reminder_sent_at`.
 - **Limits and security:**
   - `reminderSmsRules`: platform `sms:reminder:global:1d` 5000/day, then shop
     `sms:reminder:shop:{shopId}:1d` 500/day. These are separate from the OTP buckets.
@@ -213,7 +213,7 @@ null where id in (…) and shop_id in (…) and reminder_sent_at is not null` (`
     production, the local value. Locally it is `local-dev-reminder-secret-0123456789abcdef` (the same as the local Vault value
     from `supabase/seed.sql`).
   - `APP_PORT`: development only. Default 3000, and garbage falls back to 3000 (`.catch`).
-  - Production: create the Vault secrets (URL `https://app.urigod.ge/api/cron/reminders` or any
+  - Production: create the Vault secrets (URL `https://app.rigshi.ge/api/cron/reminders` or any
     host of the deployment, plus a random secret) and set `CRON_SECRET` in Vercel to the same
     secret.
 

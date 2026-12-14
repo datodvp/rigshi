@@ -2,21 +2,21 @@ import { describe, expect, it } from "vitest";
 import { classifyHost, routeHostMatches } from "./hosts";
 
 describe("classifyHost", () => {
-  const root = "urigod.ge";
+  const root = "rigshi.ge";
 
   it("routes platform hosts", () => {
-    expect(classifyHost("urigod.ge", root)).toEqual({ kind: "landing" });
-    expect(classifyHost("www.urigod.ge", root)).toEqual({ kind: "landing" });
-    expect(classifyHost("app.urigod.ge", root)).toEqual({ kind: "app" });
-    expect(classifyHost("ADMIN.urigod.ge.", root)).toEqual({ kind: "admin" });
+    expect(classifyHost("rigshi.ge", root)).toEqual({ kind: "landing" });
+    expect(classifyHost("www.rigshi.ge", root)).toEqual({ kind: "landing" });
+    expect(classifyHost("app.rigshi.ge", root)).toEqual({ kind: "app" });
+    expect(classifyHost("ADMIN.rigshi.ge.", root)).toEqual({ kind: "admin" });
   });
 
   it("routes shop subdomains by slug", () => {
-    expect(classifyHost("madmen.urigod.ge", root)).toEqual({
+    expect(classifyHost("madmen.rigshi.ge", root)).toEqual({
       kind: "site",
       lookup: { slug: "madmen" },
     });
-    expect(classifyHost("a.b.urigod.ge", root)).toEqual({ kind: "site", lookup: { slug: "" } });
+    expect(classifyHost("a.b.rigshi.ge", root)).toEqual({ kind: "site", lookup: { slug: "" } });
   });
 
   it("routes custom domains, ignoring www and port", () => {
@@ -40,12 +40,12 @@ describe("routeHostMatches", () => {
   it("accepts the host the proxy put in the path (with port, encoded)", () => {
     expect(routeHostMatches("demo.localhost%3A3000", "demo.localhost:3000")).toBe(true);
     expect(routeHostMatches("demo.localhost:3000", "demo.localhost:3000")).toBe(true);
-    expect(routeHostMatches("madmen.urigod.ge", "MadMen.Urigod.GE.")).toBe(true);
+    expect(routeHostMatches("madmen.rigshi.ge", "MadMen.Rigshi.GE.")).toBe(true);
   });
 
   it("rejects a different host than the one the request came in on", () => {
     expect(routeHostMatches("demo.localhost", "localhost:3000")).toBe(false);
-    expect(routeHostMatches("other.urigod.ge", "madmen.urigod.ge")).toBe(false);
+    expect(routeHostMatches("other.rigshi.ge", "madmen.rigshi.ge")).toBe(false);
     expect(routeHostMatches("www.madmen.ge", "madmen.ge")).toBe(false);
   });
 

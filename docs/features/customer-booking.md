@@ -32,7 +32,7 @@ per device per shop.
 ### Confirm (`ConfirmStep`)
 
 - It shows a summary (service, professional, date and time, price ₾, duration).
-- **Known device** (valid `urigod_device` cookie for this shop): it shows "Booking as <name>,
+- **Known device** (valid `rigshi_device` cookie for this shop): it shows "Booking as <name>,
   <masked phone>", a name field (prefilled), and the **Book** button. "Not you?" switches to
   phone entry.
 - **Unknown device**:
@@ -173,7 +173,7 @@ On provider failure it logs a masked phone and returns `sms_failed`.
   1. upserts `customers` by phone and updates the name if one was given;
   2. inserts `customer_sessions` with the sha256 of a new token, this `shop_id`, and a 180-day
      expiry;
-  3. sets the cookie `urigod_device` (httpOnly, sameSite=lax, secure in prod, path /, maxAge 180
+  3. sets the cookie `rigshi_device` (httpOnly, sameSite=lax, secure in prod, path /, maxAge 180
      days).
 - The cookie is per host, and the session row is per shop, so a replay on another shop resolves
   to nothing.

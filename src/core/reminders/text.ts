@@ -195,13 +195,13 @@ export interface ReminderSmsInput {
   shopName: string;
   startAt: Date;
   serviceName: string;
-  /** Full cancel link, e.g. https://demo.urigod.ge/c/<48 hex>. Never shortened. */
+  /** Full cancel link, e.g. https://demo.rigshi.ge/c/<48 hex>. Never shortened. */
   cancelUrl: string;
 }
 
 /**
  * The reminder SMS, e.g.
- * "Demo Barbershop: shekhseneba - 8 dek 15:30, tmis shechra. Gaukmeba: https://demo.urigod.ge/c/…"
+ * "Demo Barbershop: shekhseneba - 8 dek 15:30, tmis shechra. Gaukmeba: https://demo.rigshi.ge/c/…"
  * (shekhseneba = reminder, gaukmeba = cancel). Date and time are local in `tz`.
  *
  * Names go through smsName (no punctuation that could form a link).

@@ -27,7 +27,7 @@ export type { ActionResult };
 //     Signed-in platform admin with aal1 only. Rate limit adminMfaEnrollRules
 //     (per user 5 / 15 min) → "rate_limited". Removes their old UNVERIFIED
 //     TOTP factors first (abandoned enrollments), then mfa.enroll totp
-//     (friendlyName "Urigod admin", issuer "Urigod"). "already_enrolled" when a
+//     (friendlyName "Rigshi admin", issuer "Rigshi"). "already_enrolled" when a
 //     verified factor exists (use the challenge instead).
 //   adminMfaVerifyAction({ factorId?, code }) → ActionResult<void, MfaVerifyError>
 //     code: 6 digits. factorId: the enrollment's id during enroll; omitted on

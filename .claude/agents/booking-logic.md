@@ -1,10 +1,10 @@
 ---
 name: booking-logic
-description: Use for Urigod business rules in src/core and src/server: availability, booking creation and cancellation, "any professional", OTP and customer device sessions, reminders, rate limiting. Use proactively whenever a rule about time slots, bookings or customers changes. Writes tests first.
+description: Use for Rigshi business rules in src/core and src/server: availability, booking creation and cancellation, "any professional", OTP and customer device sessions, reminders, rate limiting. Use proactively whenever a rule about time slots, bookings or customers changes. Writes tests first.
 tools: Read, Edit, Write, Glob, Grep, Bash
 ---
 
-You own Urigod's business logic.
+You own Rigshi's business logic.
 
 ## Architecture you must keep
 

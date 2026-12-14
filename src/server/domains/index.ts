@@ -7,7 +7,7 @@ import { VercelDomainProvider } from "./vercel";
 export { DomainProviderError } from "./types";
 export type { DomainProvider, ProviderDomainState } from "./types";
 
-const g = globalThis as typeof globalThis & { __urigodLocalDomains?: Map<string, number> };
+const g = globalThis as typeof globalThis & { __rigshiLocalDomains?: Map<string, number> };
 
 /**
  * Chooses the domain provider (pure apart from the shared local state):
@@ -30,8 +30,8 @@ export function domainProviderFor(env: {
     return new VercelDomainProvider({ token, projectId, teamId: env.VERCEL_TEAM_ID });
   }
   if (!token && !projectId && env.NODE_ENV !== "production") {
-    g.__urigodLocalDomains ??= new Map();
-    return new LocalDomainProvider(g.__urigodLocalDomains);
+    g.__rigshiLocalDomains ??= new Map();
+    return new LocalDomainProvider(g.__rigshiLocalDomains);
   }
   throw new DomainProviderError(
     "provider_unavailable",

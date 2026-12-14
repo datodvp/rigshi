@@ -1,14 +1,14 @@
-# Urigod
+# Rigshi
 
 White-label online booking for barbershops and beauty salons in Georgia.
 One Next.js app and one Supabase database serve every shop. Each shop has its own domain.
 
 | Host                                   | Serves                             |
 | -------------------------------------- | ---------------------------------- |
-| `{slug}.urigod.ge` / shop's own domain | Shop booking page                  |
-| `app.urigod.ge`                        | Shop owner dashboard (Milestone 4) |
-| `admin.urigod.ge`                      | Super admin (Milestone 6)          |
-| `urigod.ge`                            | Placeholder landing page           |
+| `{slug}.rigshi.ge` / shop's own domain | Shop booking page                  |
+| `app.rigshi.ge`                        | Shop owner dashboard (Milestone 4) |
+| `admin.rigshi.ge`                      | Super admin (Milestone 6)          |
+| `rigshi.ge`                            | Placeholder landing page           |
 
 **Documentation:** start at [docs/README.md](docs/README.md) (architecture, data model, availability
 engine, features, security, decisions, roadmap). AI sessions also read [CLAUDE.md](CLAUDE.md).

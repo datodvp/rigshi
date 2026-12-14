@@ -13,12 +13,13 @@ order. **Never edit an applied migration. Add a new one.** After a schema change
 | `20261206000002_security_hardening.sql`  | `customer_sessions.shop_id`, stricter `shop_settings_valid()`, cutoff fallback in `cancel_booking_by_token()` (**current version**), per-customer cap in `create_booking()`                                                                                                                                                                                                                                                                                                                                                                   |
 | `20261207000001_dashboard.sql`           | `working_hours_no_overlap`, `set_working_hours()`, `set_staff_services()`, `bookings_status_guard` trigger, Storage bucket `media`                                                                                                                                                                                                                                                                                                                                                                                                            |
 | `20261207000002_dashboard_hardening.sql` | M4 security review: `create_booking()` (**current version**), Georgian-mobile CHECKs on `bookings.customer_phone` / `customers.phone`, media-URL CHECKs on `shops.logo_url` / `staff.photo_url`, `bookings_status_guard()` always stamps `cancelled_at`                                                                                                                                                                                                                                                                                       |
-| `20261208000001_reminders.sql`           | M5: extensions `pg_cron` and `pg_net`, first `claim_due_reminders()`, `cleanup_expired()`, `trigger_reminder_job()`, cron jobs `urigod-reminders` and `urigod-cleanup`                                                                                                                                                                                                                                                                                                                                                                        |
+| `20261208000001_reminders.sql`           | M5: extensions `pg_cron` and `pg_net`, first `claim_due_reminders()`, `cleanup_expired()`, `trigger_reminder_job()`, cron jobs `urigod-reminders` and `urigod-cleanup` (renamed in `20261214000001_rename_rigshi.sql`)                                                                                                                                                                                                                                                                                                                        |
 | `20261208000002_reminder_https.sql`      | M5 review: `trigger_reminder_job()` refuses non-https URLs (except local hosts)                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
 | `20261209000001_admin.sql`               | M6: `is_reserved_slug()` + CHECK `shops_slug_not_reserved`; `shops.custom_domain_status/_checked_at/_message` + domain shape/status CHECKs; `admin_shop_overview()`, `admin_shop_owners()` (service_role only); owner column grant on `shops` restated; first verified-only `claim_due_reminders()`; `shop_settings_valid()` EXECUTE revoked from public/anon                                                                                                                                                                                 |
 | `20261209000002_admin_hardening.sql`     | M6 review: `TRUNCATE/TRIGGER/REFERENCES` revoked from authenticated/anon on all public tables; `postgres` default privileges in `public` grant nothing to anon/authenticated (tables, sequences) and no `EXECUTE` to public/anon/authenticated; triggers `shop_members_not_platform_admin` / `platform_admins_not_shop_member`; `admin_remove_owner()`, `admin_user_by_email()` (service_role only); `claim_due_reminders()` (**current version**, verified + checked within 3 days); `is_reserved_slug()` (**current version**, longer list) |
 | `20261210000001_pilot.sql`               | M7: table `job_heartbeats` (service_role only)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
 | `20261211000001_explicit_grants.sql`     | Explicit table grants for service_role and authenticated (hosted projects no longer grant public tables to API roles by default; same privileges as local), default privileges give service_role DML on future tables (D-39)                                                                                                                                                                                                                                                                                                                  |
+| `20261214000001_rename_rigshi.sql`       | Product rename (D-40): cron jobs `urigod-reminders` / `urigod-cleanup` rescheduled as `rigshi-reminders` / `rigshi-cleanup`                                                                                                                                                                                                                                                                                                                                                                                                                   |
 
 Conventions:
 
@@ -63,7 +64,7 @@ conflicts first (`select slug from shops where public.is_reserved_slug(slug)`).
 | `custom_domain_checked_at timestamptz`                           | when the hosting provider was last asked; free (not tied to the domain by a CHECK, the server clears it with the domain)                                                                                             |
 | `custom_domain_message text` (`shops_custom_domain_message_len`) | provider hint for the admin, English, ≤ 300 chars; not tied to the domain by a CHECK                                                                                                                                 |
 
-The DB does not know `ROOT_DOMAIN`, so "not urigod.ge or a subdomain of it", `localhost` etc. are
+The DB does not know `ROOT_DOMAIN`, so "not rigshi.ge or a subdomain of it", `localhost` etc. are
 rejected only in TS (`setCustomDomainAction`, contract `src/lib/admin-contract.ts`). The apex is
 stored; `www.<domain>` is added at the provider and redirects to it, which is why a stored
 `www.` prefix is refused. Host resolution matches `custom_domain` regardless of status; links in
@@ -111,7 +112,7 @@ TS mirror: `src/lib/shop-settings.ts` (Zod `shopSettingsSchema`, used when readi
   `platform_admins_not_shop_member` (`BEFORE INSERT OR UPDATE` on `platform_admins`, function
   `public.platform_admins_not_shop_member()`) raises P0001 `shop_member_not_allowed` if the user
   has any `shop_members` row (any role). Both functions are SECURITY DEFINER, `search_path = ''`,
-  take `pg_advisory_xact_lock(hashtextextended('urigod:user-role:' || user_id, 0))` before the
+  take `pg_advisory_xact_lock(hashtextextended('urigod:user-role:' || user_id, 0))` (the key keeps the old product name, D-40) before the
   check (so concurrent inserts for one user serialise), and have no EXECUTE for
   public/anon/authenticated. Why: an admin account that is also an owner could have its password
   reset through the owner invite/recovery flows, so a hijacked admin session could take over the
@@ -210,7 +211,7 @@ last_used_at)`. `token_hash` = sha256 hex of the cookie token. Sessions are **bo
   `GET /api/health`; stale after 15 minutes (`HEARTBEAT_STALE_MINUTES`). One row per job, never
   cleaned up. RLS on, no policies; only service_role has select / insert / update.
 
-They are cleaned up daily by `cleanup_expired()` (cron job `urigod-cleanup`, see Scheduled jobs).
+They are cleaned up daily by `cleanup_expired()` (cron job `rigshi-cleanup`, see Scheduled jobs).
 
 ## Access control (RLS)
 
@@ -301,7 +302,7 @@ insert bookings. Current body: `20261207000002_dashboard_hardening.sql`.
    a cap: at most **3 upcoming online bookings** (`status='booked'`, `source='online'`,
    `start_at > now()`) per customer per shop, else `too_many_bookings`.
 6. Per-staff advisory lock `pg_advisory_xact_lock(hashtextextended('urigod:booking:staff:'||id,
-0))`. **Lock order is always customer → staff** (no deadlocks).
+0))` (the key keeps the old product name, D-40). **Lock order is always customer → staff** (no deadlocks).
 7. **Online only:**
    - `service_not_offered` (not in staff_services);
    - `too_soon` (before now + min_notice);
@@ -461,7 +462,7 @@ keeps email unique among non-SSO users; SSO is not used), ordered by `created_at
 
 Lets the admin server find an existing account (e.g. before adding it as owner) without
 generating a GoTrue recovery token. Verified: `owner@demo.test` → `(…d1, true, false, {demo})`,
-`Admin@Urigod.test` → `(…e1, true, true, {})`.
+`Admin@Rigshi.test` → `(…e1, true, true, {})`.
 
 ### `is_reserved_slug(p_slug text) → boolean`
 
@@ -512,8 +513,8 @@ local stack and hosted Supabase. Jobs are (re)created idempotently: `cron.unsche
 
 | Job (`cron.job.jobname`) | Schedule (UTC)                | Command                                |
 | ------------------------ | ----------------------------- | -------------------------------------- |
-| `urigod-reminders`       | `*/5 * * * *` (every 5 min)   | `select public.trigger_reminder_job()` |
-| `urigod-cleanup`         | `0 3 * * *` (03:00 UTC daily) | `select public.cleanup_expired()`      |
+| `rigshi-reminders`       | `*/5 * * * *` (every 5 min)   | `select public.trigger_reminder_job()` |
+| `rigshi-cleanup`         | `0 3 * * *` (03:00 UTC daily) | `select public.cleanup_expired()`      |
 
 Flow: pg_cron → `trigger_reminder_job()` → pg_net POST to the app route (URL from Vault) with
 `Authorization: Bearer <reminder_job_secret>` → the route checks the bearer against `CRON_SECRET`,
@@ -528,7 +529,7 @@ No secret is in a migration. `trigger_reminder_job()` reads:
 
 | Name                  | Value                                                                             |
 | --------------------- | --------------------------------------------------------------------------------- |
-| `reminder_job_url`    | full URL of the app's cron route, e.g. `https://app.urigod.ge/api/cron/reminders` |
+| `reminder_job_url`    | full URL of the app's cron route, e.g. `https://app.rigshi.ge/api/cron/reminders` |
 | `reminder_job_secret` | bearer token; must equal the app's `CRON_SECRET` env var                          |
 
 Production setup (SQL editor, as `postgres`), once per project:
@@ -578,7 +579,7 @@ because nothing is claimed before the route authorises the call).
   `reauthentication_token`) are set to `''`: GoTrue fails to load a user whose token columns are
   null. Sign in at `http://app.localhost:3000/login`, or
   `POST /auth/v1/token?grant_type=password` with the publishable key.
-- **Platform admin login (local only, test credentials):** `admin@urigod.test` /
+- **Platform admin login (local only, test credentials):** `admin@rigshi.test` /
   `demo-admin-pass`, user id `00000000-0000-4000-8000-0000000000e1`, row in `platform_admins`,
   owns no shop. Same `auth.users` / `auth.identities` shape as the owner. Sign in at
   `http://admin.localhost:3000/login` (verified: GoTrue password grant → 200 with a session).
@@ -607,4 +608,4 @@ security.md "Production auth settings".
 | `auth.mfa.totp.enroll_enabled` / `verify_enabled` | `true` (Milestone 7)                                             | platform admins must use an authenticator app (aal2, D-34); owners don't use MFA                  |
 
 Changing `config.jsonc` needs `supabase stop` + `supabase start` (`db reset` does not reload auth
-settings). Check with `docker inspect supabase_auth_urigod` → `GOTRUE_MAILER_OTP_EXP=86400`.
+settings). Check with `docker inspect supabase_auth_rigshi` → `GOTRUE_MAILER_OTP_EXP=86400`.

@@ -1,4 +1,4 @@
-# Urigod documentation index
+# Rigshi documentation index
 
 This folder is written for AI sessions and developers who need to understand what is implemented
 and how. Keep it current: see the documentation rule in `/CLAUDE.md`.

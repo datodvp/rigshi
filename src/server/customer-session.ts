@@ -12,7 +12,7 @@ import { isSessionToken, newSessionToken, sha256Hex } from "./tokens";
  * if the cookie is replayed on another host. Customers are global, keyed by
  * phone.
  */
-export const DEVICE_COOKIE = "urigod_device";
+export const DEVICE_COOKIE = "rigshi_device";
 export const SESSION_DAYS = 180;
 const DAY_MS = 24 * 60 * 60_000;
 const SESSION_MS = SESSION_DAYS * DAY_MS;

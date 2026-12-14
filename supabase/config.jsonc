@@ -4,7 +4,7 @@
   // https://supabase.com/docs/guides/local-development/cli/config
   // A string used to distinguish different Supabase projects on the same host. Defaults to the
   // working directory name when running `supabase init`.
-  "project_id": "urigod",
+  "project_id": "rigshi",
 
   "api": {
     "enabled": true,
@@ -263,7 +263,7 @@
       "secure_password_change": false,
       // If enabled, users will need to provide their current password to change their password, unless
       // they signed in with a one-time password, magic link, or recovery link.
-      // Urigod (M7 review, finding 1): ON. Without it any access token can change the password via
+      // Rigshi (M7 review, finding 1): ON. Without it any access token can change the password via
       // PUT /auth/v1/user, skipping the dashboard's current-password and link-session checks.
       // Invite / recovery link sessions stay exempt. Production: same setting in the dashboard.
       "require_current_password": true,
@@ -272,7 +272,7 @@
       // Number of characters used in the email OTP.
       "otp_length": 6,
       // Number of seconds before the email OTP expires (defaults to 1 hour).
-      // Urigod: 24 h, the lifetime of admin-made owner invite / password-reset links (D-29).
+      // Rigshi: 24 h, the lifetime of admin-made owner invite / password-reset links (D-29).
       // GoTrue maximum. Set the same value in production (Auth > Email > OTP expiry).
       "otp_expiry": 86400,
 
@@ -354,7 +354,7 @@
     // },
 
     // Multi-factor authentication. TOTP (authenticator apps) is free on every plan; only phone
-    // MFA is a paid add-on. Urigod requires TOTP for platform admins (Milestone 7).
+    // MFA is a paid add-on. Rigshi requires TOTP for platform admins (Milestone 7).
     "mfa": {
       // Control how many MFA factors can be enrolled at once per user.
       "max_enrolled_factors": 10,

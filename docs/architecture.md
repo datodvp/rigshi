@@ -8,13 +8,13 @@ a row in `public.shops`. A shop is reached by host:
 
 | Host                                                                       | Target                             | Internal route |
 | -------------------------------------------------------------------------- | ---------------------------------- | -------------- |
-| `{slug}.{ROOT_DOMAIN}` (e.g. `madmen.urigod.ge`, locally `demo.localhost`) | that shop's booking site           | `/s/[host]/…`  |
+| `{slug}.{ROOT_DOMAIN}` (e.g. `madmen.rigshi.ge`, locally `demo.localhost`) | that shop's booking site           | `/s/[host]/…`  |
 | a custom domain (e.g. `madmen.ge`, `www.` stripped)                        | that shop's booking site           | `/s/[host]/…`  |
 | `app.{ROOT_DOMAIN}`                                                        | shop owner dashboard (Milestone 4) | `/dashboard/…` |
 | `admin.{ROOT_DOMAIN}`                                                      | super admin                        | `/admin/…`     |
 | `{ROOT_DOMAIN}`, `www.{ROOT_DOMAIN}`                                       | placeholder landing page           | `/landing/…`   |
 
-`ROOT_DOMAIN` is an env var: `localhost` locally, `urigod.ge` in production.
+`ROOT_DOMAIN` is an env var: `localhost` locally, `rigshi.ge` in production.
 
 ### Request flow
 

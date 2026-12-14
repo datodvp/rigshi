@@ -186,12 +186,12 @@ every decision with trade-offs or any deviation from the brief. If a decision is
 - **Context:** Reminder SMS must go out every few minutes (`reminder_before_min` is per shop, in
   minutes). Vercel Hobby cron jobs run at most once a day. The `SmsProvider` (and its logging,
   masking and future real provider) lives in the Next.js app, not in the database.
-- **Decision:** pg_cron job `urigod-reminders` runs every 5 minutes and calls
+- **Decision:** pg_cron job `rigshi-reminders` runs every 5 minutes and calls
   `public.trigger_reminder_job()`, which POSTs via pg_net to the app's `/api/cron/reminders` with a
   bearer secret. URL and secret are Vault secrets (`reminder_job_url`, `reminder_job_secret`); the
   app checks the bearer against `CRON_SECRET`, claims due bookings with
   `claim_due_reminders()` and sends through `SmsProvider`. Housekeeping (`cleanup_expired()`) is a
-  plain pg_cron SQL job (`urigod-cleanup`, 03:00 UTC), since it needs no app code.
+  plain pg_cron SQL job (`rigshi-cleanup`, 03:00 UTC), since it needs no app code.
 - **Why:** Free on every plan, minute-level scheduling, one place (the app) that sends SMS. No new
   service or dependency.
 - **Trade-offs:** Reminders depend on the database reaching the app over the public internet; if
@@ -407,3 +407,24 @@ LOCKED`) **before** the app sends. A failed send is logged by the app and not re
 - **How to check:** compare `has_table_privilege(role, table, priv)` for the three roles on the
   local and the production database after each schema change (the migration was verified to
   change nothing locally).
+
+### D-40 Product renamed Urigod → Rigshi (2026-12-14)
+
+- **Context:** `urigod.ge` belongs to an unrelated Georgian web studio that sells small-business
+  sites, salon booking demos included, so the name overlapped in the same market. The user chose
+  **Rigshi** (რიგში, "in line") and bought `rigshi.ge`.
+- **Decision:** Every name in code, UI texts (ka/en), docs, agent files, config, the seed and the
+  test fixtures says Rigshi / `rigshi.ge`. The pg_cron jobs are renamed to `rigshi-reminders` and
+  `rigshi-cleanup` by a new migration, `20261214000001_rename_rigshi.sql`. The customer device
+  cookie is now `rigshi_device`, the TOTP issuer is "Rigshi", the local Supabase `project_id` is
+  `rigshi` (containers `supabase_*_rigshi`).
+- **Kept on purpose:** applied migrations are never edited, so their comments still say Urigod;
+  the internal advisory-lock keys `'urigod:booking:staff:'`, `'urigod:booking:customer:'` and
+  `'urigod:user-role:'` stay (they are never shown, and changing one means redefining every
+  function that takes it in the same migration); old commit messages; the local folder
+  `Documents/Development/Urigod`.
+- **Consequences:** an existing `urigod_device` cookie is no longer read, so a device has to
+  verify by SMS once more (there were no production customers yet). An authenticator entry
+  enrolled before the rename still shows the label "Urigod"; it keeps working. The GitHub repo,
+  the GitHub organization, the Vercel project/team and the Supabase project display name are
+  renamed by hand in their dashboards (deployment.md "Progress").

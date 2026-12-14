@@ -7,7 +7,7 @@ import {
   VERCEL_A_RECORD,
 } from "./domain";
 
-const ROOT = "urigod.ge";
+const ROOT = "rigshi.ge";
 const ok = (domain: string) => ({ ok: true, domain });
 const bad = { ok: false };
 
@@ -32,15 +32,15 @@ describe("normalizeCustomDomain", () => {
 
   it("rejects the platform's own domain and its subdomains", () => {
     for (const d of [
-      "urigod.ge",
-      "www.urigod.ge",
-      "demo.urigod.ge",
-      "a.b.urigod.ge",
-      "APP.urigod.ge",
+      "rigshi.ge",
+      "www.rigshi.ge",
+      "demo.rigshi.ge",
+      "a.b.rigshi.ge",
+      "APP.rigshi.ge",
     ]) {
       expect(normalizeCustomDomain(d, ROOT)).toEqual(bad);
     }
-    expect(normalizeCustomDomain("noturigod.ge", ROOT)).toEqual(ok("noturigod.ge"));
+    expect(normalizeCustomDomain("notrigshi.ge", ROOT)).toEqual(ok("notrigshi.ge"));
   });
 
   it("rejects IPs, localhost, single labels and junk", () => {
@@ -120,7 +120,7 @@ describe("normalizeCustomDomain platform blocklist (M6 review)", () => {
   it("refuses Vercel's own domains", () => {
     for (const d of [
       "vercel.app",
-      "urigod.vercel.app",
+      "rigshi.vercel.app",
       "x.y.vercel.app",
       "vercel.com",
       "api.vercel.com",
@@ -131,11 +131,11 @@ describe("normalizeCustomDomain platform blocklist (M6 review)", () => {
   });
 
   it("refuses extra platform domains and their subdomains", () => {
-    const extra = ["urigod.com", "Booking.Example.org."];
+    const extra = ["rigshi.com", "Booking.Example.org."];
     for (const d of [
-      "urigod.com",
-      "www.urigod.com",
-      "x.urigod.com",
+      "rigshi.com",
+      "www.rigshi.com",
+      "x.rigshi.com",
       "booking.example.org",
       "a.booking.example.org",
     ]) {

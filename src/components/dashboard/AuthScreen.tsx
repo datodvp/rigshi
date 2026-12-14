@@ -7,7 +7,7 @@ import { LocaleSwitcher } from "@/components/LocaleSwitcher";
  * on top, title, optional subtitle, then the content.
  */
 export function AuthScreen({
-  brand = "Urigod",
+  brand = "Rigshi",
   title,
   subtitle,
   children,

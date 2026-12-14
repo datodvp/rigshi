@@ -7,13 +7,13 @@ describe("buildInviteLink", () => {
   it("points at the dashboard confirm route with the hashed token and type, valid 24 h", () => {
     expect(
       buildInviteLink({
-        appUrl: "https://app.urigod.ge",
+        appUrl: "https://app.rigshi.ge",
         hashedToken: "abc123",
         type: "invite",
         now: NOW,
       }),
     ).toEqual({
-      link: "https://app.urigod.ge/auth/confirm?token_hash=abc123&type=invite",
+      link: "https://app.rigshi.ge/auth/confirm?token_hash=abc123&type=invite",
       kind: "invite",
       expiresAt: "2026-12-10T10:00:00.000Z",
     });

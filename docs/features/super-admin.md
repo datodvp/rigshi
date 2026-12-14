@@ -6,7 +6,7 @@
 
 The platform operator (super admin) manages every shop from `admin.{ROOT_DOMAIN}`
 (`http://admin.localhost:3000` locally). Only users listed in `public.platform_admins` get in.
-Local seed login: `admin@urigod.test` / `demo-admin-pass` (local only).
+Local seed login: `admin@rigshi.test` / `demo-admin-pass` (local only).
 
 What the admin can do:
 
@@ -68,7 +68,7 @@ What the admin can do:
      `misconfigured` (`ALERT:` log). SMS cancel links use a custom domain only if it was checked
      within 3 days (SQL `claim_due_reminders`).
    - _Remove_: removes both names from the provider and clears all four columns.
-   - Until **verified**, links use the slug URL (`https://{slug}.urigod.ge`): the "open booking
+   - Until **verified**, links use the slug URL (`https://{slug}.rigshi.ge`): the "open booking
      site" links and the reminder SMS cancel links. The custom host itself already serves the shop
      as soon as it is stored (its DNS must point to us for a request to arrive at all).
 
@@ -213,7 +213,7 @@ MfaEnrollError>`): `adminMfaEnrollRules` (user `admin-mfa-enroll:15m:user:{userI
   → `rate_limited`; verified TOTP factor exists → `already_enrolled`. Otherwise every **unverified** TOTP factor of the caller is deleted first
   (abandoned enrollments: GoTrue refuses a second factor with the same friendly name,
   `mfa_factor_name_conflict`, verified locally), then `mfa.enroll({ factorType: "totp",
-friendlyName: "Urigod admin", issuer: "Urigod" })`. Returns `{ factorId, qrCode, secret }`;
+friendlyName: "Rigshi admin", issuer: "Rigshi" })`. Returns `{ factorId, qrCode, secret }`;
   `qrCode` is re-encoded by `mfaQrDataUrl` (supabase-js returns the raw SVG after
   `data:image/svg+xml;utf-8,`, which breaks in `<img src>` on `#`). The secret and QR code are
   never logged.
@@ -361,7 +361,7 @@ dependency added. Every tap target ≥ 44 px.
 | ------------- | ------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
 | `/login`      | `src/app/admin/login/page.tsx`                    | `getAdminMfaState()`: `done` → `/`, `enroll`/`challenge` → `/mfa`; `LoginForm redirectTo="/mfa"`           |
 | `/mfa`        | `src/app/admin/mfa/page.tsx`                      | see "MFA page and job banner (Milestone 7 UI)" below                                                       |
-| (shell)       | `src/app/admin/(app)/layout.tsx`                  | `requirePlatformAdmin()`; title "Urigod admin", nav, email (lg), language, sign out (`adminSignOutAction`) |
+| (shell)       | `src/app/admin/(app)/layout.tsx`                  | `requirePlatformAdmin()`; title "Rigshi admin", nav, email (lg), language, sign out (`adminSignOutAction`) |
 | `/`           | `src/app/admin/(app)/page.tsx`                    | `listShops()` → `ShopsOverview`; "+ New shop"                                                              |
 | `/shops/new`  | `src/app/admin/(app)/shops/new/page.tsx`          | `slugSiteUrlPattern()` → `CreateShopForm`                                                                  |
 | `/shops/[id]` | `src/app/admin/(app)/shops/[id]/page.tsx`         | `getShopDetail(id)` (null → `notFound()`) + `slugSiteUrlPattern()`                                         |
@@ -504,7 +504,7 @@ no-store`, `<meta name="referrer" content="no-referrer">`, token still unused in
 `auth.users`; Continue → `/set-password` (mismatch and too-short errors) → saved → Test Salon
 dashboard; reusing the link while signed out → `/login?error=link_invalid` message; "Access
 link" → password reset link → confirm page "Reset your password" → set password → dashboard;
-`already_owner`, `owner_of_other_shop` (owner@demo.test), `not_allowed` (admin@urigod.test);
+`already_owner`, `owner_of_other_shop` (owner@demo.test), `not_allowed` (admin@rigshi.test);
 invite second owner (pending badge) → remove (confirm); deactivate → `test-salon.localhost`
 404 → activate → 200; domain `shop.localhost` → `invalid_domain`; `https://www.Test-Salon.ge/`
 → `test-salon.ge` pending with A + CNAME records → check again (pending) → check again

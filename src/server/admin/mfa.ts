@@ -22,8 +22,8 @@ import { mfaQrDataUrl, pickVerifyFactor } from "./mfa-logic";
  * The TOTP secret and QR code are returned to the admin only, never logged.
  */
 
-const FRIENDLY_NAME = "Urigod admin";
-const ISSUER = "Urigod";
+const FRIENDLY_NAME = "Rigshi admin";
+const ISSUER = "Rigshi";
 
 /** GoTrue codes that mean "this code / challenge is not valid". */
 const INVALID_CODE_ERRORS = new Set([

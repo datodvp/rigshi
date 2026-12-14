@@ -10,7 +10,7 @@ const font = Noto_Sans_Georgian({
 });
 
 export const metadata: Metadata = {
-  title: "Urigod",
+  title: "Rigshi",
 };
 
 export const viewport: Viewport = {
