@@ -105,13 +105,37 @@ Since D-42 the owner login and dashboard live on `rigshi.ge` itself (`www.` redi
 
 ## Open items / known gaps
 
-| Item                                                                                                         | Where                              |
-| ------------------------------------------------------------------------------------------------------------ | ---------------------------------- |
-| Reminders on production: Vault secrets + `CRON_SECRET` not confirmed, and the IP lock blocks the cron call   | docs/deployment.md "Before launch" |
-| Reminder sends are not retried and there are no delivery reports (at-most-once, D-26)                        | with the real SMS provider (M7)    |
-| No Content-Security-Policy (D-37); no MFA recovery codes (D-34)                                              | after pilot                        |
-| Password change doesn't sign out other devices                                                               | `src/server/dashboard/password.ts` |
-| `database.types.ts` generated but not wired into the Supabase clients                                        | `src/server/db/`                   |
-| **Production is IP-locked** (Vercel Firewall rule "Only owner IP"): delete the rule at launch                | docs/deployment.md "Before launch" |
-| Fake barbershop team on production (if added with `npm run fake-shop`): remove with `--remove` before launch | docs/local-dummy-data.md           |
-| Backups / PITR plan                                                                                          | before pilot                       |
+| Item                                                                                                         | Where                                                |
+| ------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------- |
+| Reminders on production: Vault secrets + `CRON_SECRET` not confirmed, and the IP lock blocks the cron call   | docs/deployment.md "Before launch"                   |
+| Reminder sends are not retried and there are no delivery reports (at-most-once, D-26)                        | uBill report API, features/sms-ubill.md "Known gaps" |
+| No Content-Security-Policy (D-37); no MFA recovery codes (D-34)                                              | after pilot                                          |
+| Password change doesn't sign out other devices                                                               | `src/server/dashboard/password.ts`                   |
+| `database.types.ts` generated but not wired into the Supabase clients                                        | `src/server/db/`                                     |
+| **Production is IP-locked** (Vercel Firewall rule "Only owner IP"): delete the rule at launch                | docs/deployment.md "Before launch"                   |
+| Fake barbershop team is on production shop `madmen` (added 2026-12-14): remove with `--remove` before launch | docs/local-dummy-data.md                             |
+| Backups / PITR plan                                                                                          | before pilot                                         |
+
+## Ideas and proposals (discussed, not decided)
+
+Talked through with the user on 2026-12-14/15. Nothing here is built or agreed; ask the user
+before starting any of it.
+
+- **Specialist schedule link** (recommended option for "specialists see their calendar"; staff
+  logins are out of scope for v1). The owner copies a private read-only link per specialist from
+  the dashboard and sends it (e.g. WhatsApp). The page shows that specialist's own bookings for
+  today and the next days (time, service, client name); no account, no editing, no other staff.
+  The link carries a long random token (like `bookings.cancel_token`); the owner can regenerate
+  it, which kills the old link. No SMS, no cost. Awaiting the user's go-ahead.
+- **Gaps the user may want next** (from the review of what v1 lacks, 2026-12-15):
+  1. moving a booking to another time (owner and/or customer); today it is cancel + book again;
+  2. telling the owner about a new online booking (now only visible in the calendar);
+  3. a client list in the dashboard (the `customers` table exists, no page);
+  4. several services in one visit (each is booked separately now).
+- **WhatsApp / Viber instead of SMS:** considered and postponed (paid per message, business
+  verification, still needs SMS as fallback; D-48).
+- **SMS in the customer's page language:** built and dropped by the user as too much for the
+  gain (D-49). If it comes back: `bookings.locale` + a `create_booking` parameter + the locale in
+  `claim_due_reminders`.
+- Out of scope for v1 by the brief (don't build unasked): marketplace, payments, reviews,
+  galleries, loyalty, native apps, staff logins, statistics, Russian, chat.

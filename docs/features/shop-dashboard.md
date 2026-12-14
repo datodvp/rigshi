@@ -1,7 +1,6 @@
 # Shop owner dashboard
 
-**Status:** in progress (server layer and UI done, not committed) · **Milestone:** 4 · **Last updated:**
-2026-12-07
+**Status:** done (commit `ad8088d`, later changes in git log) · **Milestone:** 4 · **Last updated:** 2026-12-15
 
 ## Specification
 

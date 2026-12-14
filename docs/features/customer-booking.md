@@ -1,6 +1,6 @@
 # Customer booking site
 
-**Status:** done (commit `4e46bbc`) · **Milestone:** 3 · **Last updated:** 2026-12-06
+**Status:** done (commit `4e46bbc`, later changes in git log) · **Milestone:** 3 · **Last updated:** 2026-12-15
 
 ## Specification
 
@@ -15,6 +15,12 @@ per device per shop.
   1. **Service first** (`service`): service, then professional, then date and time.
   2. **Professional first** (`staff`): professional, then service, then date and time.
   3. **Time first** (`time`): date and time, then service, then professional.
+
+  The button labels are full phrases (messages `booking.startByService` / `startByStaff` /
+  `startByTime`, with `…Hint` subtitles): ka "სერვისით დაჯავშნა", "სპეციალისტით დაჯავშნა",
+  "დროით დაჯავშნა"; en "Book by service", "Book by professional", "Book by date &
+  time" (the user asked for phrases, not single words, 2026-12-14).
+
 - A sticky summary bar shows the choices so far. Tapping a choice goes back to that step. It stays
   one row at 360px: chips shrink and truncate (full text in `title`), the pencil icon is hidden
   below `sm`.

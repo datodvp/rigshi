@@ -1,6 +1,6 @@
 # Super admin and custom domains
 
-**Status:** done, not committed (server layer + UI) · **Milestone:** 6 · **Last updated:** 2026-12-06
+**Status:** done (commit `b6f35b3`) · **Milestone:** 6 · **Last updated:** 2026-12-15
 
 ## Specification
 
