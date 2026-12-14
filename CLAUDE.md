@@ -36,15 +36,16 @@ The user wants every session to be able to pick up the project from the docs alo
 
 ## Commands
 
-| Command                                                                      | Purpose                                                                                                           |
-| ---------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
-| `npm.cmd run dev`                                                            | Dev server. Use `npm.cmd` in PowerShell, because script execution is disabled for `npm.ps1`.                      |
-| `npm test` / `npm run typecheck` / `npm run lint` / `npx prettier --check .` | Quality gates. All must pass before committing.                                                                   |
-| `npm run db:start` / `db:reset` / `db:types`                                 | Local Supabase in Docker: start it; rebuild from migrations + seed; regenerate `src/server/db/database.types.ts`. |
-| `npm run test:race`                                                          | 8 parallel bookings for one slot; exactly 1 must succeed. Run it after touching the booking write path.           |
-| `npm run build`                                                              | Production build.                                                                                                 |
+| Command                                                                      | Purpose                                                                                                                               |
+| ---------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| `npm.cmd run dev`                                                            | Dev server. Use `npm.cmd` in PowerShell, because script execution is disabled for `npm.ps1`.                                          |
+| `npm test` / `npm run typecheck` / `npm run lint` / `npx prettier --check .` | Quality gates. All must pass before committing.                                                                                       |
+| `npm run db:start` / `db:reset` / `db:types`                                 | Local Supabase in Docker: start it; rebuild from migrations + seed; regenerate `src/server/db/database.types.ts`.                     |
+| `npm run db:dummy`                                                           | Local only: add/refresh lots of dummy shops, owners, staff, customers and bookings (docs/local-dummy-data.md). Keeps hand-made shops. |
+| `npm run test:race`                                                          | 8 parallel bookings for one slot; exactly 1 must succeed. Run it after touching the booking write path.                               |
+| `npm run build`                                                              | Production build.                                                                                                                     |
 
-Local URLs: shop `http://demo.localhost:3000`, owner dashboard `http://localhost:3000`, admin
+Local URLs: shop `http://demo.localhost:3000` (dummy shops: `http://<slug>.localhost:3000`, owners `owner@<slug>.dummy.test` / `dummy-owner-pass`), owner dashboard `http://localhost:3000`, admin
 `http://admin.localhost:3000`, Supabase Studio
 `http://127.0.0.1:54323`. In development, SMS codes are printed to the dev-server console as
 `[SMS to +995…] … კოდია 1234`.

@@ -547,6 +547,9 @@ because nothing is claimed before the route authorises the call).
 
 ## Seed (`supabase/seed.sql`)
 
+For much more local data (9 more shops with owners, 150 customers, ~16,500 bookings) run
+`npm run db:dummy`; see `local-dummy-data.md`.
+
 "Demo Barbershop":
 
 - id `00000000-0000-4000-8000-000000000001`, slug `demo`, served at `demo.localhost:3000`.

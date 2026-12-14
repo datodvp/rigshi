@@ -65,15 +65,16 @@ Open in Chrome or Edge (`*.localhost` resolves to your machine without editing t
 
 ## Scripts
 
-| Command                                     | What it does                                                                              |
-| ------------------------------------------- | ----------------------------------------------------------------------------------------- |
-| `npm run dev`                               | Dev server                                                                                |
-| `npm test`                                  | Unit tests (availability engine, time helpers, host routing)                              |
-| `npm run test:race`                         | Fires 8 parallel bookings for one slot against the local DB; expects exactly 1 to succeed |
-| `npm run typecheck`                         | Route type generation + `tsc`                                                             |
-| `npm run lint` / `format`                   | ESLint / Prettier                                                                         |
-| `npm run db:start` / `db:stop` / `db:reset` | Local Supabase lifecycle                                                                  |
-| `npm run db:types`                          | Generate TypeScript types from the local DB schema                                        |
+| Command                                     | What it does                                                                                             |
+| ------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
+| `npm run dev`                               | Dev server                                                                                               |
+| `npm test`                                  | Unit tests (availability engine, time helpers, host routing)                                             |
+| `npm run test:race`                         | Fires 8 parallel bookings for one slot against the local DB; expects exactly 1 to succeed                |
+| `npm run typecheck`                         | Route type generation + `tsc`                                                                            |
+| `npm run lint` / `format`                   | ESLint / Prettier                                                                                        |
+| `npm run db:start` / `db:stop` / `db:reset` | Local Supabase lifecycle                                                                                 |
+| `npm run db:types`                          | Generate TypeScript types from the local DB schema                                                       |
+| `npm run db:dummy`                          | Add lots of local dummy data (9 shops, owners, staff, customers, bookings); see docs/local-dummy-data.md |
 
 ## Key design decisions
 

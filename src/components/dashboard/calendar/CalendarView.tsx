@@ -165,7 +165,7 @@ function CalendarScreen({ data }: { data: CalendarData }) {
         >
           <Chevron dir="left" />
         </CalendarLink>
-        <div className="relative min-w-0 flex-1 md:flex-none">
+        <div className="relative shrink-0 md:flex-none">
           <button
             type="button"
             onClick={() => dateInput.current?.showPicker?.()}
@@ -208,9 +208,26 @@ function CalendarScreen({ data }: { data: CalendarData }) {
           {!dates.includes(today) && (
             <CalendarLink
               href={calendarHref(query, { date: today })}
-              className="flex min-h-9 items-center rounded-full border border-neutral-300 px-3 text-sm font-medium active:bg-neutral-100"
+              aria-label={t("today")}
+              className="flex size-9 items-center justify-center rounded-full border border-neutral-300 text-sm font-medium active:bg-neutral-100 md:size-auto md:min-h-9 md:px-3"
             >
-              {t("today")}
+              {/* Phones: a calendar icon with today's day number (room for the date label). */}
+              <span aria-hidden className="relative flex md:hidden">
+                <svg
+                  viewBox="0 0 24 24"
+                  className="size-6"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth={1.75}
+                >
+                  <rect x="3.5" y="5" width="17" height="15.5" rx="2.5" />
+                  <path d="M3.5 9.5h17M8 3v4M16 3v4" strokeLinecap="round" />
+                </svg>
+                <span className="absolute inset-x-0 bottom-[3px] text-center text-[9px] leading-none font-bold tabular-nums">
+                  {f.dayOfMonth(today)}
+                </span>
+              </span>
+              <span className="hidden md:inline">{t("today")}</span>
             </CalendarLink>
           )}
           <div
@@ -229,7 +246,7 @@ function CalendarScreen({ data }: { data: CalendarData }) {
                 key={v}
                 href={calendarHref(query, { view: v })}
                 aria-current={shownView === v}
-                className="flex min-h-9 items-center rounded-full px-3 text-sm font-medium text-neutral-600 aria-[current=true]:bg-white aria-[current=true]:text-neutral-900 aria-[current=true]:shadow-sm"
+                className="flex min-h-9 items-center rounded-full px-2.5 text-sm font-medium text-neutral-600 aria-[current=true]:bg-white aria-[current=true]:text-neutral-900 aria-[current=true]:shadow-sm md:px-3"
               >
                 {t(key)}
               </CalendarLink>
