@@ -94,6 +94,34 @@ describe("working hours", () => {
 });
 
 describe("bookings and time off", () => {
+  it("lists slots blocked only by bookings as taken, never overlapping free ones", () => {
+    const data = fixture({ bookings: [busy("ana", MON, "10:00", "10:30")] });
+    const r = computeAvailability(data, { date: MON, staffId: "ana", serviceId: "cut" }, NOW, TZ);
+    expect(r.takenSlots).toEqual(["10:00", "10:15"]);
+    expect(r.slots.filter((t) => r.takenSlots.includes(t))).toEqual([]);
+  });
+
+  it("does not list time off, breaks, outside hours or too-soon times as taken", () => {
+    const data = fixture({
+      timeOff: [busy("ana", MON, "16:00", "18:00")],
+      bookings: [busy("ana", MON, "12:00", "12:30")],
+    });
+    const now = at(MON, "10:20"); // earliest start 11:20
+    const r = computeAvailability(data, { date: MON, staffId: "ana", serviceId: "cut" }, now, TZ);
+    // 11:45 would run into the 12:00 booking; 12:00 and 12:15 overlap it.
+    expect(r.takenSlots).toEqual(["11:45", "12:00", "12:15"]);
+  });
+
+  it("with any professional, a time is taken only when nobody who works then is free", () => {
+    const data = fixture({
+      bookings: [busy("ana", MON, "11:00", "11:30"), busy("beka", MON, "11:00", "11:30")],
+    });
+    const r = computeAvailability(data, { date: MON, serviceId: "cut" }, NOW, TZ);
+    expect(r.takenSlots).toContain("11:00");
+    expect(r.slots).toContain("10:00"); // ana free, beka not working yet
+    expect(r.takenSlots).not.toContain("10:00");
+  });
+
   it("blocks slots that overlap an existing booking, allows back-to-back", () => {
     const data = fixture({ bookings: [busy("ana", MON, "10:00", "10:30")] });
     const slots = slotsFor(data, { date: MON, staffId: "ana", serviceId: "cut" });

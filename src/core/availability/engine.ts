@@ -45,6 +45,8 @@ interface Context {
   staffById: Map<string, EngineStaff>;
   serviceById: Map<string, EngineService>;
   freeCache: Map<string, Interval[]>;
+  /** Like freeCache, but ignoring bookings (for "taken" slots). */
+  freeIgnoringBookingsCache: Map<string, Interval[]>;
 }
 
 function createContext(data: AvailabilityData, now: Date, tz: string): Context {
@@ -61,6 +63,7 @@ function createContext(data: AvailabilityData, now: Date, tz: string): Context {
     staffById: new Map(staff.map((s) => [s.id, s])),
     serviceById: new Map(services.map((s) => [s.id, s])),
     freeCache: new Map(),
+    freeIgnoringBookingsCache: new Map(),
   };
 }
 
@@ -97,9 +100,15 @@ function subtractIntervals(ranges: Interval[], blocks: Interval[]): Interval[] {
 }
 
 /** Free intervals of one staff member on one local day. */
-function freeIntervals(ctx: Context, staffId: string, date: LocalDate): Interval[] {
+function freeIntervals(
+  ctx: Context,
+  staffId: string,
+  date: LocalDate,
+  ignoreBookings = false,
+): Interval[] {
+  const cache = ignoreBookings ? ctx.freeIgnoringBookingsCache : ctx.freeCache;
   const key = `${staffId}|${date}`;
-  const cached = ctx.freeCache.get(key);
+  const cached = cache.get(key);
   if (cached) return cached;
 
   const weekday = weekdayOf(date);
@@ -121,22 +130,28 @@ function freeIntervals(ctx: Context, staffId: string, date: LocalDate): Interval
       ...ctx.data.timeOff
         .filter((t) => t.staffId === staffId)
         .map((t): Interval => [t.start.getTime(), t.end.getTime()]),
-      ...ctx.data.bookings
+      ...(ignoreBookings ? [] : ctx.data.bookings)
         .filter((b) => b.staffId === staffId)
         .map((b): Interval => [b.start.getTime() - bufferMs, b.end.getTime() + bufferMs]),
     ]).filter(([s, e]) => e > dayStart && s < dayEnd);
     free = subtractIntervals(working, blocks);
   }
 
-  ctx.freeCache.set(key, free);
+  cache.set(key, free);
   return free;
 }
 
 /** How many minutes the staff member is free from this start, 0 if not bookable. */
-function freeMinutesAt(ctx: Context, staffId: string, date: LocalDate, minute: number): number {
+function freeMinutesAt(
+  ctx: Context,
+  staffId: string,
+  date: LocalDate,
+  minute: number,
+  ignoreBookings = false,
+): number {
   const t = localToUtcMs(date, minute, ctx.tz);
   if (t < ctx.earliestStartMs) return 0;
-  for (const [s, e] of freeIntervals(ctx, staffId, date)) {
+  for (const [s, e] of freeIntervals(ctx, staffId, date, ignoreBookings)) {
     if (t >= s && t < e) return Math.floor((e - t) / MINUTE_MS);
   }
   return 0;
@@ -158,6 +173,8 @@ interface Filter {
   dates: LocalDate[];
   /** A single start minute, or every slot of the day. */
   minute?: number;
+  /** Pretend there are no bookings (time off, hours and notice still count). */
+  ignoreBookings?: boolean;
 }
 
 /** Does at least one feasible triple match the filter? */
@@ -179,7 +196,9 @@ function anyFeasible(ctx: Context, f: Filter): boolean {
   for (const date of f.dates) {
     for (const minute of minutes) {
       for (const c of candidates) {
-        if (freeMinutesAt(ctx, c.staffId, date, minute) >= c.minDuration) return true;
+        if (freeMinutesAt(ctx, c.staffId, date, minute, f.ignoreBookings) >= c.minDuration) {
+          return true;
+        }
       }
     }
   }
@@ -237,19 +256,19 @@ export function computeAvailability(
     available: anyFeasible(ctx, { staff: staffFilter, services: serviceFilter, dates: [d] }),
   }));
 
-  // Slots ignore the chosen time so the customer can switch times.
+  // Slots ignore the chosen time so the customer can switch times. A slot
+  // that fails only because of bookings is "taken" (shown crossed out).
   const slots: LocalTime[] = [];
+  const takenSlots: LocalTime[] = [];
   if (date && dateInWindow) {
     for (const m of slotMinutes(ctx)) {
-      if (
-        anyFeasible(ctx, { staff: staffFilter, services: serviceFilter, dates: [date], minute: m })
-      ) {
-        slots.push(minutesToTime(m));
-      }
+      const f = { staff: staffFilter, services: serviceFilter, dates: [date], minute: m };
+      if (anyFeasible(ctx, f)) slots.push(minutesToTime(m));
+      else if (anyFeasible(ctx, { ...f, ignoreBookings: true })) takenSlots.push(minutesToTime(m));
     }
   }
 
-  return { services, staff, dates, slots };
+  return { services, staff, dates, slots, takenSlots };
 }
 
 export type SlotCheck =

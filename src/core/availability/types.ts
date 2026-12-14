@@ -81,4 +81,10 @@ export interface AvailabilityResult {
   dates: { date: LocalDate; available: boolean }[];
   /** Possible start times on `query.date` (empty when no date is given). */
   slots: LocalTime[];
+  /**
+   * Start times on `query.date` that are not possible only because of existing
+   * bookings: within working hours, not too soon, not during time off. The
+   * booking page shows them crossed out among `slots`. Never overlaps `slots`.
+   */
+  takenSlots: LocalTime[];
 }

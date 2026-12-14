@@ -45,6 +45,12 @@ rankStaffForAny(data, { serviceId, date, time }, now, tz): string[]   // staff i
   - `dates[]`: every day in the window. It ignores the chosen date and time, so the customer can
     switch days.
   - `slots[]`: `"HH:mm"` times on `query.date`. It ignores the chosen time.
+  - `takenSlots[]`: times on `query.date` that are impossible **only because of bookings**
+    (and their buffer). They are computed by re-running the same check with bookings ignored
+    (`Filter.ignoreBookings`, its own `freeIgnoringBookingsCache`), so working hours, breaks,
+    time off, min notice and the service filter still exclude a time. Never overlaps `slots`.
+    With "any professional" a time is taken only if no matching staff member is free then, but
+    at least one works then and is busy. Used to show taken times crossed out.
 - Invalid or unknown input (bad date, off-grid time, unknown id, date outside the window) gives
   "nothing available", not an exception. Validate at the edge (Zod in Server Actions).
 - `checkSlot` reasons: `unknown_staff`, `unknown_service`, `service_not_offered`, `too_soon`,

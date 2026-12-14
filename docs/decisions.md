@@ -498,3 +498,15 @@ LOCKED`) **before** the app sends. A failed send is logged by the app and not re
 - **Consequence:** `CalendarData` gained `week` (per-day counts), so `getCalendar` always
   reads a full week of bookings; cheap at one shop's volume. Swipe is touch-only; drag-to-move
   bookings is not built (status actions stay in `BookingSheet`).
+
+### D-45 Show taken times crossed out on the booking page (2026-12-14)
+
+- **Context:** The time grid listed only free times, so a busy day looked like random gaps and
+  the customer could not tell "booked" from "closed". The user asked for chosen (booked) times
+  to stay visible but crossed out.
+- **Decision:** `computeAvailability` also returns `takenSlots`: times that fail only because
+  of existing bookings (checked again with bookings ignored). The grid merges them with the
+  free times, crossed out and disabled. Breaks, time off, closed hours and too-soon times are
+  still left out, so the grid shows the real working day, not 24 hours.
+- **Consequence:** Slightly more engine work per day (one extra check per non-free slot, with
+  its own cache); fine at shop scale. It shows that a time is booked, never by whom.

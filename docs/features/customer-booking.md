@@ -28,6 +28,12 @@ per device per shop.
   least one professional can do it.
 - The date strip covers today through today + `max_days_ahead` − 1. The time grid uses the
   `slot_step` of 15 or 30 minutes, and the earliest slot is now + `min_notice_min`.
+- The grid shows free times and, in the same order, **taken** times (`takenSlots`: blocked
+  only by other bookings) greyed out and crossed out, disabled, with the accessible name
+  "{time} — taken" (`booking.takenSlot`). Times outside working hours, in breaks, during time
+  off or too soon are not shown at all. The heading is "დრო" / "Times" (not "free times")
+  because both kinds are listed. A customer sees that a time exists but is booked, which
+  reveals nothing more than the free list already did.
 
 ### Confirm (`ConfirmStep`)
 

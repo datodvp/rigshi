@@ -245,19 +245,36 @@ export function DateTimeStep({
             <EmptyState>{t("noSlots")}</EmptyState>
           ) : (
             <ul className="grid grid-cols-4 gap-2">
-              {slots.data.slots.map((time) => (
-                <li key={time}>
-                  <button
-                    type="button"
-                    disabled={disabled}
-                    aria-pressed={date === selectedDate && time === selectedTime}
-                    onClick={() => date && onPick(date, time)}
-                    className="min-h-11 w-full rounded-lg border border-neutral-200 text-base font-medium tabular-nums active:bg-neutral-50 disabled:opacity-60 aria-pressed:border-neutral-900 aria-pressed:bg-neutral-900 aria-pressed:text-white"
-                  >
-                    {time}
-                  </button>
-                </li>
-              ))}
+              {/* Free and taken times together, in order; taken ones are crossed out. */}
+              {[
+                ...slots.data.slots.map((time) => ({ time, taken: false })),
+                ...slots.data.takenSlots.map((time) => ({ time, taken: true })),
+              ]
+                .sort((x, y) => x.time.localeCompare(y.time))
+                .map(({ time, taken }) => (
+                  <li key={time}>
+                    {taken ? (
+                      <button
+                        type="button"
+                        disabled
+                        aria-label={t("takenSlot", { time })}
+                        className="min-h-11 w-full cursor-not-allowed rounded-lg border border-neutral-100 bg-neutral-50 text-base font-medium text-neutral-300 tabular-nums line-through decoration-neutral-400"
+                      >
+                        {time}
+                      </button>
+                    ) : (
+                      <button
+                        type="button"
+                        disabled={disabled}
+                        aria-pressed={date === selectedDate && time === selectedTime}
+                        onClick={() => date && onPick(date, time)}
+                        className="min-h-11 w-full rounded-lg border border-neutral-200 text-base font-medium tabular-nums active:bg-neutral-50 disabled:opacity-60 aria-pressed:border-neutral-900 aria-pressed:bg-neutral-900 aria-pressed:text-white"
+                      >
+                        {time}
+                      </button>
+                    )}
+                  </li>
+                ))}
             </ul>
           )}
         </>

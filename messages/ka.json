@@ -9,11 +9,11 @@
   },
   "booking": {
     "startTitle": "როგორ გსურთ დაჯავშნა?",
-    "startByService": "სერვისით",
+    "startByService": "სერვისით დაჯავშნა",
     "startByServiceHint": "ჯერ აირჩიეთ მომსახურება",
-    "startByStaff": "სპეციალისტით",
+    "startByStaff": "სპეციალისტით დაჯავშნა",
     "startByStaffHint": "ჯერ აირჩიეთ თქვენი სპეციალისტი",
-    "startByTime": "დროით",
+    "startByTime": "დროით დაჯავშნა",
     "startByTimeHint": "ჯერ აირჩიეთ დღე და საათი",
     "noServicesAtAll": "ონლაინ ჯავშანი ამ ეტაპზე მიუწვდომელია. გთხოვთ, დაგვიკავშირდეთ.",
     "stepService": "აირჩიეთ სერვისი",
@@ -32,7 +32,7 @@
     "today": "დღეს",
     "tomorrow": "ხვალ",
     "days": "დღეები",
-    "times": "თავისუფალი დრო",
+    "times": "დრო",
     "loading": "იტვირთება…",
     "loadError": "ინფორმაცია ვერ ჩაიტვირთა. შეამოწმეთ ინტერნეტი და სცადეთ თავიდან.",
     "retry": "თავიდან ცდა",
@@ -91,7 +91,8 @@
     "pageError": "გვერდი ვერ ჩაიტვირთა. გთხოვთ, სცადოთ თავიდან.",
     "fallbackWeekdays": "კვი ორშ სამ ოთხ ხუთ პარ შაბ",
     "fallbackMonths": "იან თებ მარ აპრ მაი ივნ ივლ აგვ სექ ოქტ ნოე დეკ",
-    "fallbackDate": "{weekday}, {day} {month}"
+    "fallbackDate": "{weekday}, {day} {month}",
+    "takenSlot": "{time} — დაკავებულია"
   },
   "cancel": {
     "metaTitle": "ჯავშნის გაუქმება",
