@@ -127,6 +127,10 @@ values live in `.env.local`, which is gitignored.
 
 ## Rendering and caching
 
+- **Function region is Frankfurt** (`vercel.json`: `"regions": ["fra1"]`), next to the Supabase
+  project (Frankfurt). Vercel's default (`iad1`, Washington) put an ocean between every server
+  render and each of its sequential Supabase calls (D-43). Check with the `X-Vercel-Id` response
+  header: `fra1::fra1::…` (edge::function).
 - **Cache Components is OFF** (`next.config.ts`). Every page depends on Host + locale cookie, so
   pages are dynamic (`ƒ` in the build output). Don't add `"use cache"` without revisiting this.
 - In this Next version `params` / `searchParams` are Promises, and `cookies()` / `headers()` are
