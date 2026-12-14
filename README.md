@@ -146,4 +146,4 @@ cookie, so classic dynamic rendering is simpler.
       development); live Vercel test pending the first deployment
 - [x] 7. Pilot polish: admin two-step login (TOTP), owner password change, availability rate
       limit, reminder heartbeat + `/api/health`, security headers, cancel-link 404, 360px summary bar;
-      production checklist in docs/deployment.md; SMS via uBill built (account and key still to set up)
+      production checklist in docs/deployment.md; SMS via uBill (live)

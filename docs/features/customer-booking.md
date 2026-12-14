@@ -203,9 +203,6 @@ On provider failure it logs a masked phone and returns `sms_failed`.
 
 ## Known gaps / follow-ups
 
-- No real Georgian SMS provider yet (the user will choose). Until then production runs with an
-  explicit `SMS_PROVIDER=console` (D-41): codes are only in the Vercel log, so only someone with
-  log access can finish a booking.
 - In dev, React StrictMode doubles availability requests (dev only).
 - `getAvailabilityAction` is limited per IP only (`availabilityRules`: `availability:1m:{ipKey}` 120 / min, then `availability:1h:{ipKey}` 2000 / h; no shop or global bucket, so one client can't block a shop's customers). Customers behind one carrier CGNAT address share the bucket; the limits are generous for that. Each call costs one `rate_limit_hit` RPC per rule (two DB writes) on top of the availability queries. In production the thrown message is redacted by Next, so the UI shows its generic retry for `rate_limited` too.
 - A working-range merge mismatch between the engine and SQL (see availability-engine.md).

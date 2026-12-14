@@ -338,7 +338,7 @@ limits on top of `otpSendRules`.
 - The dev `ConsoleSmsProvider` prints codes to the server console. `createSmsProvider` throws in
   production when `SMS_PROVIDER` is unset, and `requestOtp` then returns `sms_failed`. An explicit
   `SMS_PROVIDER=console` is accepted in production with an `ALERT:` log line (D-41): codes are
-  then readable by anyone with Vercel log access, so switch to a real provider before the pilot.
+  then readable by anyone with Vercel log access. Production uses `ubill` since 2026-12-14.
   The env schema deliberately doesn't fail on this, so the rest of the site stays up.
 
 ## Device sessions

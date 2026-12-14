@@ -1,6 +1,6 @@
 # SMS through uBill
 
-**Status:** done in code, not yet live (needs the uBill account, sender name and key) · **Milestone:** 7 · **Last updated:** 2026-12-14
+**Status:** done, live in production since 2026-12-14 · **Milestone:** 7 · **Last updated:** 2026-12-15
 
 ## Specification
 

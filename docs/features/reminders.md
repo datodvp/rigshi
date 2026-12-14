@@ -244,9 +244,9 @@ null where id in (…) and shop_id in (…) and reminder_sent_at is not null` (`
   detected by the heartbeat only after 15 minutes, and only if someone looks: the admin banner,
   or an external uptime monitor on `GET /api/health` (must be set up by hand). The cause is
   still only visible in `net._http_response`.
-- No delivery reports. `ConsoleSmsProvider` is the only provider. A real provider plus delivery
-  monitoring and alerting on `ALERT:` lines is Milestone 7 (roadmap.md).
-- Reminder text is Latin only. There is no per-locale text. A customer's language isn't stored.
+- No delivery reports: the uBill provider (features/sms-ubill.md) only knows uBill accepted the
+  SMS. Alerting on `ALERT:` lines is not set up.
+- Reminder text is English only (D-49). A customer's language isn't stored.
 - Precision is 5 minutes (the cron interval).
 - A cancel URL longer than about 120 characters (custom domains over about 60 characters) makes a
   2-part SMS.

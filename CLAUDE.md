@@ -36,6 +36,16 @@ The user wants every session to be able to pick up the project from the docs alo
    true rather than appending contradictions.
 3. When you delegate to a subagent, tell it to report what to document, or to update the docs
    itself.
+4. **Changes outside the code count too.** When the user reports or you see that something
+   changed in production or an outside service (env vars or secrets set in Vercel, a provider
+   going live, a firewall rule, a domain, an account, a migration pushed, a test that worked), update
+   `docs/deployment.md` ("Production right now" and "Before launch") and `docs/roadmap.md` in the
+   same turn, and offer to commit. Such changes have no commit of their own, so nothing else
+   triggers the update.
+5. **Search for stale statements before you finish.** After any change, grep `docs/`, `README.md`
+   and `CLAUDE.md` for the old state (for example "not yet live", "still to set up", the old
+   provider, text or function name) and fix every hit, not just the file you were editing. Check
+   the `**Status:**` line of each feature doc you touched.
 
 ## Commands
 
