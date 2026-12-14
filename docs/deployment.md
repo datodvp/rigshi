@@ -4,7 +4,7 @@ What has to be set up by hand before the pilot runs on real domains. The code ne
 steps itself. Each item links to the doc with the details. Nothing here has been done yet (as of
 Milestone 7).
 
-**Progress:** 2026-12-14: product renamed Urigod → Rigshi (D-40); domain `rigshi.ge` bought; `ROOT_DOMAIN=rigshi.ge` in `.env.vercel-production` (Vercel still has `urigod.ge` until it is changed). Renaming the GitHub repo, Vercel project and Supabase project name is a manual step (D-40); the names below are the ones from before the rename.
+**Progress:** 2026-12-14: product renamed Urigod → Rigshi (D-40). Domain `rigshi.ge` bought at domenebi.ge. GitHub repo is now `github.com/datodvp/rigshi` (remote `origin`), Vercel team/project `rigshi/rigshi`, Supabase project "Rigshi"; `ROOT_DOMAIN=rigshi.ge` set in Vercel; `SMS_PROVIDER=console` added (D-41). Live: `rigshi.ge` and `www` 200, `app` and `admin` redirect to `/login`. Domains `rigshi.ge`, `www`, `app`, `admin` and `*.rigshi.ge` added to the Vercel project; they work once the nameservers at domenebi.ge are `ns1.vercel-dns.com` / `ns2.vercel-dns.com` (needed for the wildcard certificate). The 2026-12-08 entry below uses the names from before the rename.
 
 2026-12-08: Supabase project `Urigod` (ref `cynpojrgvzwandhhtlzn`, linked in
 `supabase/.temp`) created; all 12 migrations pushed with `npx supabase db push --remote`;
@@ -72,8 +72,10 @@ do: domain setup, admin user, Vault secrets, SMS provider, Pro plan before payin
 
 ## 4. SMS provider (placeholder, D-35)
 
-Only the `console` provider exists, and production refuses it, so OTP codes and reminders are not
-sent until a real provider is added. To add one (e.g. a Georgian bulk SMS service):
+Only the `console` provider exists. Production refuses an unset `SMS_PROVIDER`; with an explicit
+`SMS_PROVIDER=console` (set since 2026-12-14 for testing, D-41) OTP codes and reminders are only
+written to the Vercel log with an `ALERT:` line, nothing is sent. Switch to a real provider before
+the first real shop. To add one (e.g. a Georgian bulk SMS service):
 
 1. Create `src/server/sms/<name>.ts` implementing `SmsProvider` (`send(to, text)`: `to` is E.164,
    throw on any failure; add a timeout of about 5 s like the reminder sends).

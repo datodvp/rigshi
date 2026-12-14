@@ -323,7 +323,9 @@ links must be the production `https://app.rigshi.ge`.
 - Logs never contain the code or the full phone (`maskPhone`, `maskPhonesIn`, code replaced with
   `••••`).
 - The dev `ConsoleSmsProvider` prints codes to the server console. `createSmsProvider` throws in
-  production unless a real provider is configured, and `requestOtp` then returns `sms_failed`.
+  production when `SMS_PROVIDER` is unset, and `requestOtp` then returns `sms_failed`. An explicit
+  `SMS_PROVIDER=console` is accepted in production with an `ALERT:` log line (D-41): codes are
+  then readable by anyone with Vercel log access, so switch to a real provider before the pilot.
   The env schema deliberately doesn't fail on this, so the rest of the site stays up.
 
 ## Device sessions

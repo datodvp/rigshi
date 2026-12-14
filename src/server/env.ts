@@ -1,11 +1,11 @@
 import "server-only";
 import { z } from "zod";
 
-/** SMS providers that are allowed in production (real senders only). */
+/** Real SMS senders. In production anything else (only "console") logs an ALERT (D-41). */
 export const PRODUCTION_SMS_PROVIDERS: readonly string[] = [];
 
 export const NO_REAL_SMS_PROVIDER =
-  'no real SMS provider configured: set SMS_PROVIDER to a real provider in production ("console" only prints codes and is development-only)';
+  "no real SMS provider configured: set SMS_PROVIDER to a real provider in production (or SMS_PROVIDER=console to only log codes and reminders until one exists, D-41)";
 
 /** An empty variable ("CRON_SECRET=") counts as unset. */
 const emptyAsUnset = (v: unknown) => (v === "" ? undefined : v);

@@ -16,10 +16,11 @@ describe("createSmsProvider", () => {
     );
   });
 
-  it("refuses the console provider in production (it would log codes)", () => {
-    expect(() => createSmsProvider("console", "production")).toThrow(
-      /no real SMS provider configured/,
-    );
+  it("allows console in production only when set explicitly, with an ALERT (D-41)", () => {
+    const error = vi.spyOn(console, "error").mockImplementation(() => {});
+    expect(createSmsProvider("console", "production")).toBeInstanceOf(ConsoleSmsProvider);
+    expect(error).toHaveBeenCalledWith(expect.stringMatching(/^ALERT: SMS_PROVIDER=console/));
+    error.mockRestore();
   });
 });
 

@@ -360,7 +360,7 @@ LOCKED`) **before** the app sends. A failed send is logged by the app and not re
   `src/server/env.ts`, steps in docs/deployment.md "SMS provider"). The adapter is written once the
   user has an account with a Georgian provider.
 - **Consequence:** Production refuses to send OTP codes and reminders until then (D-16), so the
-  pilot can't take online bookings before the provider is added.
+  pilot can't take online bookings before the provider is added. Relaxed by D-41 for testing.
 
 ### D-36 Reminder heartbeat in the DB + public `/api/health` instead of a paid monitoring service (M7)
 
@@ -428,3 +428,17 @@ LOCKED`) **before** the app sends. A failed send is logged by the app and not re
   enrolled before the rename still shows the label "Urigod"; it keeps working. The GitHub repo,
   the GitHub organization, the Vercel project/team and the Supabase project display name are
   renamed by hand in their dashboards (deployment.md "Progress").
+
+### D-41 Production may run with an explicit `SMS_PROVIDER=console` until a real provider exists (2026-12-14)
+
+- **Context:** The user wants the live site at rigshi.ge fully usable for testing now and the SMS
+  provider later. With D-16/D-35 production refused to send any OTP code, so the booking flow
+  failed for every new device.
+- **Decision:** `createSmsProvider()` (`src/server/sms/index.ts`) still throws in production when
+  `SMS_PROVIDER` is unset, but accepts an explicit `console` and logs
+  `ALERT: SMS_PROVIDER=console in production: …` when the provider is created. Codes and
+  reminder texts then appear only in the Vercel runtime log.
+- **Trade-offs:** Only people with access to the Vercel project's logs can read codes, so a real
+  customer can't finish an online booking; that's acceptable while there are no real shops. OTP
+  codes sit in the log (one-time, 5-minute, hashed in the DB; still a reason to switch before the
+  pilot). Must be replaced by a real provider before the first real shop (deployment.md).
