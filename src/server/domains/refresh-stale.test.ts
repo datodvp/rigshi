@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  PENDING_RECHECK_MS,
   STALE_DOMAIN_AGE_MS,
   refreshStaleDomains,
   type RefreshStaleDeps,
@@ -43,7 +44,7 @@ function harness(
     checkedAt: string;
   }[] = [];
   const errors: string[] = [];
-  const loads: { cutoff: string; limit: number }[] = [];
+  const loads: { cutoff: string; pendingCutoff: string; limit: number }[] = [];
   const provider: DomainProvider = {
     name: "local",
     add: async () => OK,
@@ -52,8 +53,8 @@ function harness(
     expectedRecords: () => [],
   };
   const deps: RefreshStaleDeps = {
-    loadStale: async (cutoff, limit) => {
-      loads.push({ cutoff, limit });
+    loadStale: async (cutoff, pendingCutoff, limit) => {
+      loads.push({ cutoff, pendingCutoff, limit });
       return rows.slice(0, limit);
     },
     provider: () => {
@@ -78,7 +79,11 @@ describe("refreshStaleDomains", () => {
     const r = await refreshStaleDomains(NOW, { limit: 3 }, h.deps);
 
     expect(h.loads).toEqual([
-      { cutoff: new Date(NOW.getTime() - STALE_DOMAIN_AGE_MS).toISOString(), limit: 3 },
+      {
+        cutoff: new Date(NOW.getTime() - STALE_DOMAIN_AGE_MS).toISOString(),
+        pendingCutoff: new Date(NOW.getTime() - PENDING_RECHECK_MS).toISOString(),
+        limit: 3,
+      },
     ]);
     expect(STALE_DOMAIN_AGE_MS).toBe(24 * 3600 * 1000);
     expect(h.saved).toEqual([
@@ -99,6 +104,20 @@ describe("refreshStaleDomains", () => {
     ]);
     expect(r).toEqual({ checked: 2, changed: 2, failed: 0 });
     expect(h.errors.some((e) => e.includes("ALERT") && e.includes("d1.ge"))).toBe(true);
+  });
+
+  it("turns a pending domain verified once its DNS works, and keeps a not-ready one pending", async () => {
+    expect(PENDING_RECHECK_MS).toBe(4 * 60 * 1000);
+    const h = harness([row(1, "pending"), row(2, "pending")], async (d) =>
+      d === "d1.ge" ? OK : BROKEN,
+    );
+    const r = await refreshStaleDomains(NOW, {}, h.deps);
+    expect(h.saved.map((s) => [s.domain, s.status])).toEqual([
+      ["d1.ge", "verified"],
+      ["d2.ge", "pending"],
+    ]);
+    expect(r).toEqual({ checked: 2, changed: 1, failed: 0 });
+    expect(h.errors.some((e) => e.includes("ALERT"))).toBe(false);
   });
 
   it("does nothing (and logs nothing alarming) without a configured provider", async () => {

@@ -12,8 +12,11 @@ import { DomainProviderError, type DomainProvider, type ProviderDomainState } fr
  * custom_domain_checked_at is older than STALE_DOMAIN_AGE_MS are asked again
  * (provider.get) and their status / message / checked_at stored, oldest
  * first. A verified domain that broke becomes "misconfigured" (logged as
- * ALERT), so links fall back to the slug URL. Pending domains are not
- * re-checked here (the admin finishes their setup with "check again").
+ * ALERT), so links fall back to the slug URL. Pending domains (setup not
+ * finished) are re-checked much more often, every PENDING_RECHECK_MS, so a
+ * new domain goes live by itself within minutes of its DNS being set; no
+ * "check again" needed. Both kinds share the per-tick limit, oldest check
+ * first, so frequently checked pending rows can't starve stale verified ones.
  *
  * Second line of defence in SQL: claim_due_reminders uses a custom domain only
  * when it is verified AND was checked within 3 days
@@ -25,6 +28,8 @@ import { DomainProviderError, type DomainProvider, type ProviderDomainState } fr
 
 /** A domain counts as stale this long after its last check. */
 export const STALE_DOMAIN_AGE_MS = 24 * 60 * 60 * 1000;
+/** A pending domain is checked again this long after its last check (cron runs every 5 min). */
+export const PENDING_RECHECK_MS = 4 * 60 * 1000;
 /** Per-domain cap on the provider call (Vercel makes 2–3 requests). */
 export const STALE_DOMAIN_TIMEOUT_MS = 10_000;
 
@@ -35,8 +40,15 @@ export interface StaleDomainRow {
 }
 
 export interface RefreshStaleDeps {
-  /** Rows with status verified/misconfigured and checked_at < cutoff (or null), oldest first. */
-  loadStale(cutoffIso: string, limit: number): Promise<StaleDomainRow[]>;
+  /**
+   * Rows with status verified/misconfigured and checked_at < staleCutoff, or
+   * status pending and checked_at < pendingCutoff (null counts as old), oldest first.
+   */
+  loadStale(
+    staleCutoffIso: string,
+    pendingCutoffIso: string,
+    limit: number,
+  ): Promise<StaleDomainRow[]>;
   /** Throws DomainProviderError("provider_unavailable") when not configured. */
   provider(): DomainProvider;
   /** Stores the result, guarded by id AND custom_domain (unchanged since loading). */
@@ -59,13 +71,17 @@ export interface RefreshStaleResult {
 function defaultDeps(): RefreshStaleDeps {
   const started = Date.now();
   return {
-    loadStale: async (cutoffIso, limit) => {
+    loadStale: async (staleCutoffIso, pendingCutoffIso, limit) => {
+      const older = (iso: string) =>
+        `or(custom_domain_checked_at.is.null,custom_domain_checked_at.lt.${iso})`;
       const { data, error } = await adminDb()
         .from("shops")
         .select("id, custom_domain, custom_domain_status")
         .not("custom_domain", "is", null)
-        .in("custom_domain_status", ["verified", "misconfigured"])
-        .or(`custom_domain_checked_at.is.null,custom_domain_checked_at.lt.${cutoffIso}`)
+        .or(
+          `and(custom_domain_status.in.(verified,misconfigured),${older(staleCutoffIso)}),` +
+            `and(custom_domain_status.eq.pending,${older(pendingCutoffIso)})`,
+        )
         .order("custom_domain_checked_at", { ascending: true, nullsFirst: true })
         .limit(limit);
       if (error) throw error;
@@ -127,7 +143,11 @@ export async function refreshStaleDomains(
 
   let rows: StaleDomainRow[];
   try {
-    rows = await deps.loadStale(new Date(now.getTime() - STALE_DOMAIN_AGE_MS).toISOString(), limit);
+    rows = await deps.loadStale(
+      new Date(now.getTime() - STALE_DOMAIN_AGE_MS).toISOString(),
+      new Date(now.getTime() - PENDING_RECHECK_MS).toISOString(),
+      limit,
+    );
   } catch (e) {
     deps.log.error("[domains] loading stale domains failed", errText(e));
     return result;
@@ -167,7 +187,7 @@ export async function refreshStaleDomains(
         );
       } else {
         deps.log.info(
-          `[domains] custom domain ${row.custom_domain} (shop ${row.id}) is ${status} again`,
+          `[domains] custom domain ${row.custom_domain} (shop ${row.id}) is ${status}${row.custom_domain_status === "pending" ? " now" : " again"}`,
         );
       }
     }

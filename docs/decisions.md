@@ -304,7 +304,8 @@ LOCKED`) **before** the app sends. A failed send is logged by the app and not re
   "Pending until it works" avoids calling a domain broken before the shop has even set DNS. No
   provider calls on page loads keeps the admin fast and the API rate limit untouched.
 - **Background re-check (M6 review, finding 3):** every reminder cron tick re-checks up to 3
-  verified / misconfigured domains not checked for 24 h (`refreshStaleDomains`,
+  verified / misconfigured domains not checked for 24 h, and since D-50 also pending ones every
+  4 min (`refreshStaleDomains`,
   `src/server/domains/refresh-stale.ts`), and `claim_due_reminders()` uses a domain in SMS links
   only when it was checked within 3 days.
 - **Trade-offs:** A domain that breaks is noticed within about 24 h (3 domains per 5-minute tick
@@ -569,3 +570,20 @@ LOCKED`) **before** the app sends. A failed send is logged by the app and not re
 - **Consequence:** Each SMS is one cheap GSM-7 SMS. A customer who wants to cancel from the
   reminder has to call the shop or use the link they saw on the confirmation screen. Georgian
   customers read English fixed words (short and common: "code", "reminder").
+
+### D-50 Shop domains bought by the platform owner; pending domains go live by themselves (2026-12-15)
+
+- **Context:** The user wants to sell shops a website "with or without own domain". A shop owner
+  setting DNS records at a registrar is the step that can't be automated. Vercel's limit is 50
+  domains per project on Hobby (each apex shop uses 2: apex + www; Rigshi itself uses 4), unlimited
+  (soft cap 100,000) on Pro.
+- **Decision (the user chose this):** The platform owner buys the domain for a shop on their own
+  registrar account (domenebi.ge), with auto-renew, and sets Vercel's nameservers there
+  (`VERCEL_NAMESERVERS`); then adds it in the admin. The shop pays extra or gets it free; a written
+  agreement says the domain is transferred to the shop if it leaves. Shops that already own a
+  domain keep the A/CNAME flow. Code: `refreshStaleDomains` also re-checks **pending** domains
+  every 4 min (`PENDING_RECHECK_MS`), and the admin shows the nameserver option for apex domains.
+- **Trade-offs:** No registrar API (manual purchase + nameserver change, ~2 min per shop). With
+  Vercel nameservers, a shop's email records must be added in Vercel DNS. Pending domains that
+  never get DNS are re-checked forever (cheap: max 3 Vercel lookups per 5-minute tick, shared
+  oldest-first with stale verified ones). Move to Vercel Pro before ~20 own-domain shops.

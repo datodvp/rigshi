@@ -18,8 +18,8 @@ import { cronSecretProblem, isAuthorizedCronRequest } from "@/server/reminders-a
  *   500 {error:"failed"}           e.g. DB error (rows claimed so far stay claimed)
  *
  * After the reminders (success or failure), the same authorized tick
- * re-checks up to 3 stale custom domains (refreshStaleDomains, M6 review
- * finding 3) if the run took < 30 s: no new check after 10 s, each check
+ * re-checks up to 3 custom domains: stale verified/misconfigured ones and
+ * pending ones (refreshStaleDomains, M6 review finding 3) if the run took < 30 s: no new check after 10 s, each check
  * capped at 10 s, so the tick ends by ~50 s (maxDuration 60). It never changes
  * the response and never throws.
  *

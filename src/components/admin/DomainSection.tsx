@@ -8,6 +8,7 @@ import {
   setCustomDomainAction,
 } from "@/app/admin/actions/domains";
 import type { DomainInfo } from "@/lib/admin-contract";
+import { VERCEL_NAMESERVERS } from "@/lib/domain";
 import { useBookingFormat } from "../booking/format";
 import { Alert, Field, Section, Spinner, inputClass, smallButton } from "../dashboard/ui";
 import { useAction, useErrorText } from "../dashboard/useAction";
@@ -18,7 +19,8 @@ import { DomainStatusBadge } from "./badges";
 /**
  * Custom domain of one shop. None → form (setCustomDomainAction). Set →
  * status, last check, provider message, the DNS records to add (with copy
- * buttons) and plain-language steps, "Check again" (refreshDomainAction) and
+ * buttons) and plain-language steps, plus (apex domains only) the simpler
+ * nameserver option for domains the platform owner bought itself, "Check again" (refreshDomainAction) and
  * "Remove" (confirmed). The latest set/refresh result is preferred over the
  * page data because only it carries ownership TXT records (see
  * storedDomainInfo in src/server/admin/shops.ts).
@@ -193,6 +195,21 @@ export function DomainSection({
             </table>
           </div>
           <p className="text-sm text-neutral-600">{t("propagation")}</p>
+          {info.records.some((r) => r.name === "@") && (
+            <div className="flex flex-col gap-2 rounded-xl border border-neutral-200 bg-neutral-50 p-3 text-sm">
+              <p className="font-semibold">{t("nsTitle")}</p>
+              <p className="text-neutral-700">{t("nsText")}</p>
+              <ul className="flex flex-col gap-1">
+                {VERCEL_NAMESERVERS.map((ns) => (
+                  <li key={ns} className="flex items-center gap-2">
+                    <code className="break-all">{ns}</code>
+                    <CopyButton value={ns} label={t("copyValue")} />
+                  </li>
+                ))}
+              </ul>
+              <p className="text-neutral-600">{t("nsNote")}</p>
+            </div>
+          )}
         </div>
       )}
 

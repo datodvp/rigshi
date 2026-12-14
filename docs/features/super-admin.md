@@ -63,9 +63,12 @@ What the admin can do:
      with status **pending**. A previous domain of the shop is removed from the provider.
    - _Check again_ (refresh): asks the provider; status becomes **verified** when the provider
      verified ownership and DNS points to it.
-   - _Automatic re-check_: every reminder cron tick re-checks up to 3 verified / misconfigured
-     domains not checked for 24 h (`refreshStaleDomains`); a verified domain that broke becomes
-     `misconfigured` (`ALERT:` log). (`claim_due_reminders` still returns a custom domain only if
+   - _Automatic re-check_: every reminder cron tick re-checks up to 3 domains, oldest check
+     first (`refreshStaleDomains`): verified / misconfigured ones not checked for 24 h
+     (`STALE_DOMAIN_AGE_MS`), and **pending ones not checked for 4 min** (`PENDING_RECHECK_MS`,
+     D-50), so a new domain turns verified by itself within ~5 min of its DNS working; "Check
+     again" is only a shortcut. A verified domain that broke becomes `misconfigured` (`ALERT:`
+     log). Needs the reminder cron to reach the app (`CRON_SECRET`, no IP lock). (`claim_due_reminders` still returns a custom domain only if
      it was checked within 3 days, but the reminder SMS has no link since D-49.)
    - _Remove_: removes both names from the provider and clears all four columns.
    - Until **verified**, links use the slug URL (`https://{slug}.rigshi.ge`): the "open booking
@@ -117,7 +120,7 @@ findings and their fixes are listed in docs/security.md ("M6 review").
 | `src/server/domains/local.ts`                          | `LocalDomainProvider` (development simulation).                                                                                                                                                                                                                                                                              |
 | `src/server/domains/status.ts`                         | Pure: `nextDomainStatus(previous, { verified, misconfigured })`.                                                                                                                                                                                                                                                             |
 | `src/server/domains/index.ts`                          | `domainProviderFor(env)`, `getDomainProvider()`.                                                                                                                                                                                                                                                                             |
-| `src/server/domains/refresh-stale.ts`                  | `refreshStaleDomains(now?, { limit, budgetMs, perDomainTimeoutMs }, deps?)`, `STALE_DOMAIN_AGE_MS` (24 h); called by `src/app/api/cron/reminders/route.ts`.                                                                                                                                                                  |
+| `src/server/domains/refresh-stale.ts`                  | `refreshStaleDomains(now?, { limit, budgetMs, perDomainTimeoutMs }, deps?)`, `STALE_DOMAIN_AGE_MS` (24 h), `PENDING_RECHECK_MS` (4 min); called by `src/app/api/cron/reminders/route.ts`.                                                                                                                                    |
 | `src/server/dashboard/link-session.ts`                 | Pure: `isFreshLinkSession(amr, nowSec)`, `LINK_SESSION_MAX_AGE_SEC` (15 min).                                                                                                                                                                                                                                                |
 | `src/server/dashboard/site-url.ts`                     | `shopSiteUrl(shop{slug, customDomain, domainStatus}, env)` (custom domain only when verified), `dashboardAppUrl(env)`.                                                                                                                                                                                                       |
 | `src/server/dashboard/auth.ts`                         | `passwordSignIn(raw, { name, scope, rules, authorize, denied })`, shared by owner `signIn` and `adminSignIn`.                                                                                                                                                                                                                |
@@ -409,8 +412,11 @@ field and the "slug address" link on the detail page.
   `domain_taken` under the field, `provider_unavailable` / `provider_error` / others as an
   alert). Set → domain + status badge, plain-language status text (`domain.explain.*`), last
   check, provider message (English, `lang="en"`), and while not verified: 3 steps (registrar →
-  DNS settings, add records, check again), records as cards on phones (type, name, value, each
-  with Copy) / a table from `md`, propagation note. "Check again" (`refreshDomainAction`, status
+  DNS settings, add records, wait: it turns on by itself), records as cards on phones (type, name,
+  value, each with Copy) / a table from `md`, propagation note, and for apex domains (records
+  contain `@`) a box "Easier: set the nameservers instead" with `VERCEL_NAMESERVERS`
+  (`src/lib/domain.ts`: `ns1.vercel-dns.com`, `ns2.vercel-dns.com`, each with Copy) for domains
+  the platform owner bought itself (D-50); texts `admin.domain.ns*`. "Check again" (`refreshDomainAction`, status
   "Checked") and "Remove domain" (`ConfirmDialog`: site stays at the slug address, delete DNS
   records too). The latest set/refresh result is preferred over page data (only it carries
   ownership TXT records).

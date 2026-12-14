@@ -12,6 +12,13 @@ import type { DnsRecord } from "./admin-contract";
 export const VERCEL_A_RECORD = "76.76.21.21";
 export const VERCEL_CNAME_RECORD = "cname.vercel-dns.com";
 
+/**
+ * Vercel's nameservers. A domain the platform owner buys (e.g. on domenebi.ge)
+ * is easiest to connect by setting these at the registrar instead of the
+ * A/CNAME records: Vercel then serves the apex and www itself.
+ */
+export const VERCEL_NAMESERVERS: readonly string[] = ["ns1.vercel-dns.com", "ns2.vercel-dns.com"];
+
 const LABEL_RE = /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/;
 
 /** Hosting-provider domains no shop may claim (with all subdomains). */

@@ -267,8 +267,9 @@ links must be the production `https://rigshi.ge`.
   side additionally requires `custom_domain_checked_at` within the last 3 days.
   `resolveShopByHost` still serves the custom host regardless of status.
 - **Stale-domain re-check (finding 3):** every reminder cron tick, after the reminders,
-  `refreshStaleDomains` (`src/server/domains/refresh-stale.ts`) re-checks up to 3 verified /
-  misconfigured domains not checked for 24 h, oldest first, and stores status, message and
+  `refreshStaleDomains` (`src/server/domains/refresh-stale.ts`) re-checks up to 3 domains,
+  oldest first: verified / misconfigured ones not checked for 24 h and pending ones not checked
+  for 4 min (D-50), and stores status, message and
   `custom_domain_checked_at`. A verified domain that broke becomes `misconfigured` (logged
   `ALERT:`), so links fall back to the slug URL. Bounded: starts only if the reminder run took
   < 30 s, no new check after 10 s, 10 s cap per domain; errors are logged and never change the
