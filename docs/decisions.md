@@ -463,10 +463,15 @@ LOCKED`) **before** the app sends. A failed send is logged by the app and not re
 ### D-43 Vercel functions run in Frankfurt (`fra1`) (2026-12-14)
 
 - **Context:** The live admin and dashboard felt slow. `X-Vercel-Id` showed `fra1::iad1`: requests
-  entered Vercel in Frankfurt but the functions ran in Washington (Vercel's default), while the
-  Supabase project is in Frankfurt. A dashboard or admin page makes several sequential Supabase
+  entered Vercel in Frankfurt but the functions ran in Washington (Vercel's default). The first
+  Supabase project turned out to be in Mumbai (`ap-south-1`), not Frankfurt as assumed, so even
+  with `fra1` each query took ~400 ms; it was replaced by a new project in Frankfurt
+  (`eu-central-1`, ref `ypvkubgssqparygzjaad`) on 2026-12-14, with all migrations pushed and only
+  test data lost. A dashboard or admin page makes several sequential Supabase
   calls (auth check, MFA level, data), each paying a transatlantic round trip (~90 ms).
 - **Decision:** `vercel.json` sets `"regions": ["fra1"]` (one region; allowed on Hobby). Kept in
   the repo rather than in the project settings so it can't drift.
 - **Consequence:** Server-to-database latency drops to a few ms. Users in Georgia are ~50–60 ms
-  from Frankfurt either way. If the Supabase project ever moves, move this region with it.
+  from Frankfurt either way. Measured after the move: a request with one database query is
+  ~20–50 ms slower than one without (it was ~400 ms with Mumbai). If the Supabase project ever
+  moves, move this region with it; check a project's region with `npx supabase projects list`.

@@ -4,7 +4,13 @@ What has to be set up by hand before the pilot runs on real domains. The code ne
 steps itself. Each item links to the doc with the details. Nothing here has been done yet (as of
 Milestone 7).
 
-**Progress:** 2026-12-14: product renamed Urigod → Rigshi (D-40). Domain `rigshi.ge` bought at domenebi.ge. GitHub repo is now `github.com/datodvp/rigshi` (remote `origin`), Vercel team/project `rigshi/rigshi`, Supabase project "Rigshi"; `ROOT_DOMAIN=rigshi.ge` set in Vercel; `SMS_PROVIDER=console` added (D-41). Live: `rigshi.ge` and `www` 200, `app` and `admin` redirect to `/login`. **Pre-launch lock:** Vercel Firewall custom rule "Only owner IP" (deny when the IP is not the owner's home IP) on project `rigshi`, set with `vercel firewall rules add` + `publish`. It blocks every domain of the project, including the reminder cron call from Supabase (`/api/cron/reminders`) and any uptime monitor. If the owner's IP changes, edit the rule (Vercel → project → Firewall); delete it at launch. Domains `rigshi.ge`, `www`, `app`, `admin` and `*.rigshi.ge` added to the Vercel project; they work once the nameservers at domenebi.ge are `ns1.vercel-dns.com` / `ns2.vercel-dns.com` (needed for the wildcard certificate). The 2026-12-08 entry below uses the names from before the rename.
+**Progress:** 2026-12-14 (later): the first Supabase project (`cynpojrgvzwandhhtlzn`) was in Mumbai,
+which made every page ~1 s slow (D-43). Replaced by project `Rigshi`, ref `ypvkubgssqparygzjaad`,
+region `eu-central-1` (Frankfurt): all 14 migrations pushed, checked (14 tables with RLS, cron jobs
+`rigshi-reminders` / `rigshi-cleanup`, bucket `media`, no users), auth settings set by hand, the
+three Supabase variables in Vercel switched to it. The admin account has to be created again there.
+
+2026-12-14: product renamed Urigod → Rigshi (D-40). Domain `rigshi.ge` bought at domenebi.ge. GitHub repo is now `github.com/datodvp/rigshi` (remote `origin`), Vercel team/project `rigshi/rigshi`, Supabase project "Rigshi"; `ROOT_DOMAIN=rigshi.ge` set in Vercel; `SMS_PROVIDER=console` added (D-41). Live: `rigshi.ge` and `www` 200, `app` and `admin` redirect to `/login`. **Pre-launch lock:** Vercel Firewall custom rule "Only owner IP" (deny when the IP is not the owner's home IP) on project `rigshi`, set with `vercel firewall rules add` + `publish`. It blocks every domain of the project, including the reminder cron call from Supabase (`/api/cron/reminders`) and any uptime monitor. If the owner's IP changes, edit the rule (Vercel → project → Firewall); delete it at launch. Domains `rigshi.ge`, `www`, `app`, `admin` and `*.rigshi.ge` added to the Vercel project; they work once the nameservers at domenebi.ge are `ns1.vercel-dns.com` / `ns2.vercel-dns.com` (needed for the wildcard certificate). The 2026-12-08 entry below uses the names from before the rename.
 
 2026-12-08: Supabase project `Urigod` (ref `cynpojrgvzwandhhtlzn`, linked in
 `supabase/.temp`) created; all 12 migrations pushed with `npx supabase db push --remote`;
@@ -22,7 +28,8 @@ do: domain setup, admin user, Vault secrets, SMS provider, Pro plan before payin
 
 ## 1. Supabase project
 
-- Create the project (region close to Georgia, e.g. Frankfurt). Apply migrations with
+- Create the project in **Central EU (Frankfurt), `eu-central-1`**, the same region as the Vercel
+  functions (`vercel.json`, D-43); check it with `npx supabase projects list`. Apply migrations with
   `npx supabase link` + `npx supabase db push`. **Never run `seed.sql` in production** (it creates
   the local test logins).
 - **Auth settings** (dashboard → Authentication): see security.md "Production auth settings"
