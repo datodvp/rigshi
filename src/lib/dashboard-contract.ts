@@ -86,7 +86,7 @@ export interface OwnerShop {
 
 // ---------------------------------------------------------------------------
 // Calendar   (page loader: getCalendar in src/server/dashboard/calendar.ts)
-//   URL: /?view=day|list|week&date=YYYY-MM-DD&hide=<id>,<id>   (defaults: day, today, nobody hidden)
+//   URL: /calendar?view=day|list|week&date=YYYY-MM-DD&hide=<id>,<id>   (defaults: day, today, nobody hidden)
 //   day = staff columns on a time grid; list = that day's bookings as a list; week = Mon–Sun.
 // ---------------------------------------------------------------------------
 

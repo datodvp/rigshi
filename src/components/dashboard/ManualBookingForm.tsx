@@ -47,7 +47,7 @@ export function ManualBookingForm({
   if (options.staff.length === 0) {
     return (
       <>
-        <PageHeader title={t("title")} backHref="/" />
+        <PageHeader title={t("title")} backHref="/calendar" />
         <EmptyState>
           {t("noStaff")}{" "}
           <Link href="/staff" className="font-semibold underline underline-offset-2">
@@ -68,7 +68,7 @@ export function ManualBookingForm({
 
   return (
     <>
-      <PageHeader title={t("title")} backHref={`/?view=day&date=${date}`} />
+      <PageHeader title={t("title")} backHref={`/calendar?view=day&date=${date}`} />
       <form
         noValidate
         className="flex max-w-xl flex-col gap-5"
@@ -89,7 +89,7 @@ export function ManualBookingForm({
                 customerName: name.trim() || undefined,
                 customerPhone: phone.trim() || undefined,
               }),
-            () => router.push(`/?view=day&date=${date}`),
+            () => router.push(`/calendar?view=day&date=${date}`),
           );
         }}
       >

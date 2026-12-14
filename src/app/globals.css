@@ -26,3 +26,8 @@ body {
     transform: translateX(300%);
   }
 }
+
+/* Owner dashboard: no rubber-band bounce or pull-to-refresh at the page edges (D-46). */
+html:has([data-dashboard]) {
+  overscroll-behavior: none;
+}

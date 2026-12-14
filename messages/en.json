@@ -210,9 +210,13 @@
       "busy": "{percent}% booked",
       "now": "Now",
       "closedDay": "Nobody works on this day.",
-      "showAllStaff": "Show all",
-      "hideStaff": "Hide {name}",
-      "showStaff": "Show {name}"
+      "staffAll": "All professionals",
+      "staffSome": "{shown} of {total} professionals",
+      "staffPickerTitle": "Which professionals to show",
+      "staffSelectAll": "All",
+      "staffApply": "Show",
+      "staffPickAtLeastOne": "Choose at least one",
+      "staffPickerClose": "Close"
     },
     "status": {
       "booked": "Booked",
@@ -445,6 +449,14 @@
       "mismatch": "The passwords don't match.",
       "submit": "Change password",
       "saved": "Your password was changed."
+    },
+    "home": {
+      "title": "Home",
+      "heading": "Where would you like to go?",
+      "calendar": "Bookings and the day's schedule",
+      "services": "Prices and durations",
+      "staff": "Team and working hours",
+      "settings": "Shop, booking rules, password"
     }
   },
   "admin": {

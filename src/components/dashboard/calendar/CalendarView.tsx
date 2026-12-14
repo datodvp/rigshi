@@ -10,6 +10,7 @@ import { AgendaList } from "./AgendaList";
 import { BookingSheet } from "./BookingSheet";
 import { DayStrip } from "./DayStrip";
 import { DayTimeline } from "./DayTimeline";
+import { StaffPicker } from "./StaffPicker";
 import { WeekList } from "./WeekList";
 import {
   CalendarLink,
@@ -25,9 +26,6 @@ import {
   visibleHours,
 } from "./calendar-utils";
 import { useSwipe } from "./useSwipe";
-
-const chip =
-  "flex min-h-9 shrink-0 items-center rounded-full border px-3 text-sm font-medium whitespace-nowrap aria-[current=true]:border-neutral-900 aria-[current=true]:bg-neutral-900 aria-[current=true]:text-white border-neutral-300 text-neutral-800 active:bg-neutral-100";
 
 function Chevron({ dir }: { dir: "left" | "right" }) {
   return (
@@ -48,42 +46,12 @@ function Chevron({ dir }: { dir: "left" | "right" }) {
   );
 }
 
-/** Staff toggle chip: solid when shown, dashed and grey when hidden. */
-function staffChip(visible: boolean) {
-  return `flex min-h-9 shrink-0 items-center gap-1.5 rounded-full border pr-3 pl-1.5 text-sm font-medium whitespace-nowrap active:bg-neutral-100 ${
-    visible
-      ? "border-neutral-300 bg-white text-neutral-900"
-      : "border-dashed border-neutral-300 text-neutral-400"
-  }`;
-}
-
-function CheckMark({ on }: { on: boolean }) {
-  return (
-    <span
-      aria-hidden
-      className={`flex size-5 items-center justify-center rounded-full ${on ? "bg-neutral-900 text-white" : "border border-neutral-300"}`}
-    >
-      {on && (
-        <svg
-          viewBox="0 0 24 24"
-          className="size-3.5"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth={3}
-        >
-          <path d="M5 12.5l4.5 4.5L19 7.5" strokeLinecap="round" strokeLinejoin="round" />
-        </svg>
-      )}
-    </span>
-  );
-}
-
 const iconButton =
   "flex size-11 shrink-0 items-center justify-center rounded-full border border-neutral-300 active:bg-neutral-100";
 
 /**
  * Calendar page (client part): a compact top bar (date with picker, Today,
- * Day / List / Week), the week's day strip, staff chips, then the view. All
+ * Day / List / Week), the week's day strip, the staff picker, then the view. All
  * navigation is URL-based (?view&date&staff), so the server loader stays the
  * single source of data; only the booking sheet is local state. Phones: swipe the strip for weeks, the list (and the day
  * grid when its columns fit) for days. Navigation runs as a transition
@@ -138,7 +106,6 @@ function CalendarScreen({ data }: { data: CalendarData }) {
   const shownView = pending?.view ?? query.view;
   // Hidden staff, already as tapped while the new URL loads.
   const hidden = pending ? pending.hidden : (query.hidden ?? []);
-  const visibleCount = data.staffOptions.filter((s) => !hidden.includes(s.id)).length;
   // Nobody works this day (shop closed or everybody off): say so instead of
   // leaving the owner to read an all-grey grid.
   const closed = query.view !== "week" && dayFullness(data.staff, bookings, query.date) === null;
@@ -264,65 +231,8 @@ function CalendarScreen({ data }: { data: CalendarData }) {
 
       <DayStrip data={data} />
 
-      {/* Staff show/hide toggles (only with several staff) */}
-      {data.staffOptions.length > 1 && (
-        <nav
-          aria-label={t("staffFilter")}
-          className="-mx-4 [scrollbar-width:none] overflow-x-auto px-4 md:mx-0 md:px-0 [&::-webkit-scrollbar]:hidden"
-        >
-          <ul className="flex items-center gap-1.5">
-            {data.staffOptions.length > 1 && (
-              <>
-                {data.staffOptions.map((s) => {
-                  const visible = !hidden.includes(s.id);
-                  const lastVisible = visible && visibleCount === 1;
-                  const content = (
-                    <>
-                      <CheckMark on={visible} />
-                      {s.name}
-                    </>
-                  );
-                  return (
-                    <li key={s.id}>
-                      {lastVisible ? (
-                        // At least one person stays shown.
-                        <span aria-disabled className={staffChip(true)}>
-                          {content}
-                        </span>
-                      ) : (
-                        <CalendarLink
-                          href={calendarHref(query, {
-                            hidden: visible
-                              ? [...hidden, s.id]
-                              : hidden.filter((id) => id !== s.id),
-                          })}
-                          role="checkbox"
-                          aria-checked={visible}
-                          aria-label={t(visible ? "hideStaff" : "showStaff", { name: s.name })}
-                          className={staffChip(visible)}
-                        >
-                          {content}
-                        </CalendarLink>
-                      )}
-                    </li>
-                  );
-                })}
-                {/* After the chips, so showing it never moves the chip just tapped. */}
-                {hidden.length > 0 && (
-                  <li>
-                    <CalendarLink
-                      href={calendarHref(query, { hidden: undefined })}
-                      className={chip}
-                    >
-                      {t("showAllStaff")}
-                    </CalendarLink>
-                  </li>
-                )}
-              </>
-            )}
-          </ul>
-        </nav>
-      )}
+      {/* Which specialists to show (only with several staff) */}
+      {data.staffOptions.length > 1 && <StaffPicker data={data} hidden={hidden} />}
 
       <div
         aria-busy={pendingHref ? true : undefined}

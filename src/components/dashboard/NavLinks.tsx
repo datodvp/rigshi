@@ -5,7 +5,11 @@ import { usePathname } from "next/navigation";
 import { useTranslations } from "next-intl";
 import type { ReactNode } from "react";
 
-type Item = { href: string; key: "calendar" | "services" | "staff" | "settings"; icon: ReactNode };
+export type NavItem = {
+  href: string;
+  key: "calendar" | "services" | "staff" | "settings";
+  icon: ReactNode;
+};
 
 const iconProps = {
   viewBox: "0 0 24 24",
@@ -18,9 +22,10 @@ const iconProps = {
   "aria-hidden": true,
 };
 
-const ITEMS: Item[] = [
+/** The four dashboard sections: bottom bar, sidebar and the home screen tiles. */
+export const NAV_ITEMS: NavItem[] = [
   {
-    href: "/",
+    href: "/calendar",
     key: "calendar",
     icon: (
       <svg {...iconProps}>
@@ -63,54 +68,92 @@ const ITEMS: Item[] = [
 ];
 
 function isActive(pathname: string, href: string) {
-  if (href === "/") return pathname === "/" || pathname.startsWith("/bookings");
+  if (href === "/calendar") return pathname === "/calendar" || pathname.startsWith("/bookings");
   return pathname === href || pathname.startsWith(`${href}/`);
 }
 
-/** Main navigation: bottom tab bar on phones, vertical list in the sidebar on wide screens. */
-export function NavLinks({ variant }: { variant: "bottom" | "side" }) {
+/**
+ * Main navigation: bottom tab bar on phones (left out on the home screen "/",
+ * whose tiles are the navigation there), vertical list in the sidebar on wide
+ * screens.
+ */
+export function NavLinks({ variant, label }: { variant: "bottom" | "side"; label: string }) {
   const t = useTranslations("dashboard.nav");
   const pathname = usePathname();
 
   if (variant === "bottom") {
+    if (pathname === "/") return null;
     return (
-      <ul className="grid grid-cols-4">
-        {ITEMS.map((item) => {
+      <nav
+        aria-label={label}
+        className="fixed inset-x-0 bottom-0 z-30 border-t border-neutral-200 bg-white pb-[env(safe-area-inset-bottom)] md:hidden"
+      >
+        <ul className="grid grid-cols-4">
+          {NAV_ITEMS.map((item) => {
+            const active = isActive(pathname, item.href);
+            return (
+              <li key={item.key}>
+                <Link
+                  href={item.href}
+                  aria-current={active ? "page" : undefined}
+                  className="flex min-h-14 flex-col items-center justify-center gap-0.5 px-1 text-[11px] leading-tight font-medium text-neutral-500 aria-[current=page]:text-neutral-900"
+                >
+                  {item.icon}
+                  <span className="max-w-full truncate">{t(item.key)}</span>
+                </Link>
+              </li>
+            );
+          })}
+        </ul>
+      </nav>
+    );
+  }
+
+  return (
+    <nav aria-label={label}>
+      <ul className="flex flex-col gap-1">
+        {NAV_ITEMS.map((item) => {
           const active = isActive(pathname, item.href);
           return (
             <li key={item.key}>
               <Link
                 href={item.href}
                 aria-current={active ? "page" : undefined}
-                className="flex min-h-14 flex-col items-center justify-center gap-0.5 px-1 text-[11px] leading-tight font-medium text-neutral-500 aria-[current=page]:text-neutral-900"
+                className="flex min-h-11 items-center gap-3 rounded-xl px-3 font-medium text-neutral-700 hover:bg-neutral-100 aria-[current=page]:bg-neutral-900 aria-[current=page]:text-white"
               >
                 {item.icon}
-                <span className="max-w-full truncate">{t(item.key)}</span>
+                {t(item.key)}
               </Link>
             </li>
           );
         })}
       </ul>
-    );
-  }
+    </nav>
+  );
+}
 
+/** Home screen ("/"): the four sections as big tiles, two per row. */
+export function HomeTiles() {
+  const t = useTranslations("dashboard.nav");
+  const th = useTranslations("dashboard.home");
   return (
-    <ul className="flex flex-col gap-1">
-      {ITEMS.map((item) => {
-        const active = isActive(pathname, item.href);
-        return (
-          <li key={item.key}>
-            <Link
-              href={item.href}
-              aria-current={active ? "page" : undefined}
-              className="flex min-h-11 items-center gap-3 rounded-xl px-3 font-medium text-neutral-700 hover:bg-neutral-100 aria-[current=page]:bg-neutral-900 aria-[current=page]:text-white"
-            >
+    <ul className="grid grid-cols-2 gap-3 md:grid-cols-4">
+      {NAV_ITEMS.map((item) => (
+        <li key={item.key}>
+          <Link
+            href={item.href}
+            className="flex h-full min-h-40 flex-col justify-between gap-4 rounded-2xl border border-neutral-200 bg-white p-4 shadow-sm active:scale-[0.98] active:bg-neutral-50 md:hover:border-neutral-400"
+          >
+            <span className="flex size-12 items-center justify-center rounded-full bg-neutral-900 text-white">
               {item.icon}
-              {t(item.key)}
-            </Link>
-          </li>
-        );
-      })}
+            </span>
+            <span className="flex flex-col gap-1">
+              <span className="text-lg leading-tight font-semibold">{t(item.key)}</span>
+              <span className="text-sm leading-snug text-neutral-500">{th(item.key)}</span>
+            </span>
+          </Link>
+        </li>
+      ))}
     </ul>
   );
 }

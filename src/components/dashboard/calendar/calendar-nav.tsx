@@ -59,7 +59,7 @@ export function usePendingCalendarQuery(): {
   hidden: string[];
 } | null {
   const { pendingHref } = useCalendarNav();
-  if (!pendingHref?.startsWith("/?")) return null;
+  if (!pendingHref?.startsWith("/calendar?")) return null;
   const params = new URL(pendingHref, "http://x").searchParams;
   const hide = params.get("hide");
   return {

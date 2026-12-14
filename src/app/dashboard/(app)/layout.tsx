@@ -84,16 +84,14 @@ export default async function DashboardShell({ children }: LayoutProps<"/dashboa
   );
 
   return (
-    <div className="flex flex-1 flex-col md:flex-row">
+    <div data-dashboard className="flex flex-1 flex-col md:flex-row">
       {/* Sidebar (md and up) */}
       <aside className="hidden md:sticky md:top-0 md:flex md:h-dvh md:w-60 md:shrink-0 md:flex-col md:gap-6 md:border-r md:border-neutral-200 md:p-4">
         <div className="flex items-center gap-3">
           <ShopMark name={shop.name} logoUrl={shop.logoUrl} />
           <p className="min-w-0 flex-1 truncate font-semibold">{shop.name}</p>
         </div>
-        <nav aria-label={t("navLabel")}>
-          <NavLinks variant="side" />
-        </nav>
+        <NavLinks variant="side" label={t("navLabel")} />
         <div className="mt-auto flex flex-col gap-2">
           <a
             href={shop.siteUrl}
@@ -150,13 +148,8 @@ export default async function DashboardShell({ children }: LayoutProps<"/dashboa
         <main className="mx-auto w-full max-w-6xl flex-1 p-4 pb-24 md:p-6 md:pb-8">{children}</main>
       </div>
 
-      {/* Bottom tab bar (phones) */}
-      <nav
-        aria-label={t("navLabel")}
-        className="fixed inset-x-0 bottom-0 z-30 border-t border-neutral-200 bg-white pb-[env(safe-area-inset-bottom)] md:hidden"
-      >
-        <NavLinks variant="bottom" />
-      </nav>
+      {/* Bottom tab bar (phones; not on the home screen) */}
+      <NavLinks variant="bottom" label={t("navLabel")} />
     </div>
   );
 }

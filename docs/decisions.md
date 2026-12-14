@@ -510,3 +510,26 @@ LOCKED`) **before** the app sends. A failed send is logged by the app and not re
   still left out, so the grid shows the real working day, not 24 hours.
 - **Consequence:** Slightly more engine work per day (one extra check per non-free slot, with
   its own cache); fine at shop scale. It shows that a time is booked, never by whom.
+
+### D-46 Staff filter as a multi-select sheet; no overscroll in the dashboard (2026-12-14)
+
+- **Context:** The calendar's staff chips (D-44) reloaded the calendar on every tap and grew
+  into a long sideways row with 10+ staff. On phones the day grid and the page rubber-banded
+  past their edges, showing empty space.
+- **Decision:** One `StaffPicker` button opens a sheet with "All" + a checkbox per person;
+  the owner ticks several and applies once. The URL model (`?hide=`) is unchanged. The day
+  grid has `overscroll-none`, and `html:has([data-dashboard])` sets
+  `overscroll-behavior: none` for dashboard pages only (the customer booking pages keep it).
+- **Consequence:** Choosing staff takes one extra tap (Show), and pull-to-refresh no longer
+  works in the owner dashboard on Android.
+
+### D-47 Owner home screen with four tiles; calendar moves to /calendar (2026-12-14)
+
+- **Context:** After signing in the owner landed straight in the calendar. The user wants a
+  start screen first, with one big button per section, and to go there only after choosing.
+- **Decision:** `/` is a home screen (`HomeTiles`: calendar, services, staff, settings);
+  the calendar moved to `/calendar` (`calendarHref`, `usePendingCalendarQuery`, the booking
+  form's back links and `NAV_ITEMS` follow). Sign-in still goes to `/`, so it lands on the
+  home screen. The bottom tab bar is hidden on `/` and shown on every section page, so moving
+  between sections stays one tap. Old `/?view=…&date=…` links redirect to `/calendar`.
+- **Consequence:** Opening the calendar from a fresh sign-in takes one extra tap.

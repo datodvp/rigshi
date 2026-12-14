@@ -210,9 +210,13 @@
       "busy": "დაკავებულია {percent}%",
       "now": "ახლა",
       "closedDay": "ამ დღეს არავინ მუშაობს.",
-      "showAllStaff": "ყველას ჩვენება",
-      "hideStaff": "{name} — დამალვა",
-      "showStaff": "{name} — ჩვენება"
+      "staffAll": "ყველა სპეციალისტი",
+      "staffSome": "{shown} / {total} სპეციალისტი",
+      "staffPickerTitle": "რომელი სპეციალისტები ჩანდეს",
+      "staffSelectAll": "ყველა",
+      "staffApply": "ჩვენება",
+      "staffPickAtLeastOne": "აირჩიეთ ერთი მაინც",
+      "staffPickerClose": "დახურვა"
     },
     "status": {
       "booked": "დაჯავშნილი",
@@ -445,6 +449,14 @@
       "mismatch": "პაროლები არ ემთხვევა.",
       "submit": "პაროლის შეცვლა",
       "saved": "პაროლი შეიცვალა."
+    },
+    "home": {
+      "title": "მთავარი",
+      "heading": "სად გსურთ გადასვლა?",
+      "calendar": "ჯავშნები და დღის განრიგი",
+      "services": "ფასები და ხანგრძლივობა",
+      "staff": "სპეციალისტები და სამუშაო საათები",
+      "settings": "სალონი, ჯავშნის წესები, პაროლი"
     }
   },
   "admin": {

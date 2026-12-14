@@ -8,12 +8,12 @@ import type {
 
 export const SHOP_TZ = "Asia/Tbilisi";
 
-/** Calendar URL ("/?view=…&date=…&hide=…") with some params changed. */
+/** Calendar URL ("/calendar?view=…&date=…&hide=…") with some params changed. */
 export function calendarHref(query: CalendarQuery, patch: Partial<CalendarQuery> = {}): string {
   const q = { ...query, ...patch };
   const params = new URLSearchParams({ view: q.view, date: q.date });
   if (q.hidden?.length) params.set("hide", [...q.hidden].sort().join(","));
-  return `/?${params.toString()}`;
+  return `/calendar?${params.toString()}`;
 }
 
 /** Prev/next target: ±1 day in day and list view, ±7 days in week view. */

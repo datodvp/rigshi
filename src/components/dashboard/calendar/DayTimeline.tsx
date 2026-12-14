@@ -107,7 +107,7 @@ export function DayTimeline({
   return (
     <div
       ref={scroller}
-      className="h-[calc(100dvh-17.5rem)] min-h-72 overflow-auto overscroll-contain rounded-xl border border-neutral-200 md:h-[calc(100dvh-13rem)]"
+      className="h-[calc(100dvh-17.5rem)] min-h-72 overflow-auto overscroll-none rounded-xl border border-neutral-200 md:h-[calc(100dvh-13rem)]"
     >
       <div
         className="grid"
