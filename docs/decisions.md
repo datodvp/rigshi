@@ -534,3 +534,16 @@ LOCKED`) **before** the app sends. A failed send is logged by the app and not re
   home screen. The bottom tab bar is hidden on `/` and shown on every section page, so moving
   between sections stays one tap. Old `/?view=…&date=…` links redirect to `/calendar`.
 - **Consequence:** Opening the calendar from a fresh sign-in takes one extra tap.
+
+### D-48 SMS through uBill (2026-12-14)
+
+- **Context:** Only the `console` SMS provider existed; production logged codes instead of
+  sending them (D-41). The user compared Georgian SMS providers (2026-12-14 price pages): uBill
+  0.01 ₾ per SMS with no minimum or monthly fee; smsoffice 0.03 ₾ with a 150 ₾ smallest pack;
+  international APIs roughly 0.03–0.17 USD. WhatsApp / Viber were considered and postponed (paid,
+  heavier setup, still need an SMS fallback).
+- **Decision:** `UbillSmsProvider` (`SMS_PROVIDER=ubill`, `UBILL_API_KEY`, `UBILL_BRAND_ID`),
+  one POST per SMS, login codes flagged `otp: true`, `stopList: false`. Buy small top-ups, not
+  big packs, until volume is in the tens of thousands a month.
+- **Consequence:** No delivery reports or balance alert yet (features/sms-ubill.md "Known gaps").
+  Production stays on `console` until the owner creates the account, sender name and key.

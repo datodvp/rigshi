@@ -26,7 +26,7 @@ Done. See features/shop-dashboard.md:
 
 Security review fixes are in `20261207000002_dashboard_hardening.sql`.
 
-Milestones 5 to 7 are done; next is the pilot (deployment.md). Before the pilot, decide the production SMS provider and
+Milestones 5 to 7 are done; next is the pilot (deployment.md). Before the pilot, set up the uBill account for SMS (D-48, features/sms-ubill.md) and
 set the production Auth settings (password length 12+, captcha); see security.md.
 
 - Owner login with Supabase Auth (email + password; signup disabled; accounts created by admin).
@@ -84,14 +84,14 @@ D-34 … D-37, production checklist in deployment.md:
 - **Fixes:** invalid cancel token now answers 404 (booking page moved into the `(book)` route
   group so its `loading.tsx` doesn't cover `/c/[token]`); the booking summary bar stays one row
   at 360px.
-- **SMS provider:** deferred by the user (D-35); `console` stays; the slot is described in
-  deployment.md.
+- **SMS provider:** uBill, built 2026-12-14 (D-48, features/sms-ubill.md); live once the account,
+  sender name and key exist (deployment.md section 4).
 
 Security review done; all findings fixed (security.md "M7 review"), including GoTrue's
 `require_current_password`. Verified: 377 tests, typecheck, lint, prettier, race test, build,
 admin login → /mfa in the browser, cancel 404, health 200, headers.
 
-Still open before the pilot: the SMS provider, production setup (deployment.md: auth settings
+Still open before the pilot: the uBill account and key, production setup (deployment.md: auth settings
 incl. TOTP, Vault secrets, uptime monitor, backups / PITR decision), a live Vercel domain test.
 
 ### Rename to Rigshi (2026-12-14)
@@ -106,12 +106,13 @@ Since D-42 the owner login and dashboard live on `rigshi.ge` itself (`www.` redi
 
 ## Open items / known gaps
 
-| Item                                                                                                         | Where                                                                |
-| ------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------- |
-| Real Georgian SMS provider: **the user's choice** (needs a paid service, so ask first)                       | `src/server/sms/`, `PRODUCTION_SMS_PROVIDERS` in `src/server/env.ts` |
-| Reminder sends are not retried and there are no delivery reports (at-most-once, D-26)                        | with the real SMS provider (M7)                                      |
-| No Content-Security-Policy (D-37); no MFA recovery codes (D-34)                                              | after pilot                                                          |
-| Password change doesn't sign out other devices                                                               | `src/server/dashboard/password.ts`                                   |
-| `database.types.ts` generated but not wired into the Supabase clients                                        | `src/server/db/`                                                     |
-| Fake barbershop team on production (if added with `npm run fake-shop`): remove with `--remove` before launch | docs/local-dummy-data.md                                             |
-| Backups / PITR plan                                                                                          | before pilot                                                         |
+| Item                                                                                                                | Where                                               |
+| ------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------- |
+| SMS via uBill is built (D-48); still to do: uBill account, approved sender name, key in Vercel, one real-phone test | docs/features/sms-ubill.md, deployment.md section 4 |
+| Reminder sends are not retried and there are no delivery reports (at-most-once, D-26)                               | with the real SMS provider (M7)                     |
+| No Content-Security-Policy (D-37); no MFA recovery codes (D-34)                                                     | after pilot                                         |
+| Password change doesn't sign out other devices                                                                      | `src/server/dashboard/password.ts`                  |
+| `database.types.ts` generated but not wired into the Supabase clients                                               | `src/server/db/`                                    |
+| **Production is IP-locked** (Vercel Firewall rule "Only owner IP"): delete the rule at launch                       | docs/deployment.md "Before launch"                  |
+| Fake barbershop team on production (if added with `npm run fake-shop`): remove with `--remove` before launch        | docs/local-dummy-data.md                            |
+| Backups / PITR plan                                                                                                 | before pilot                                        |

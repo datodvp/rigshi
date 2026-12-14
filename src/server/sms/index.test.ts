@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { ConsoleSmsProvider, createSmsProvider } from "./index";
+import { ConsoleSmsProvider, UbillSmsProvider, createSmsProvider } from "./index";
 
 afterEach(() => vi.restoreAllMocks());
 
@@ -21,6 +21,27 @@ describe("createSmsProvider", () => {
     expect(createSmsProvider("console", "production")).toBeInstanceOf(ConsoleSmsProvider);
     expect(error).toHaveBeenCalledWith(expect.stringMatching(/^ALERT: SMS_PROVIDER=console/));
     error.mockRestore();
+  });
+});
+
+describe("createSmsProvider: ubill", () => {
+  it("builds the uBill provider with key and brand id, with no ALERT in production", () => {
+    const error = vi.spyOn(console, "error").mockImplementation(() => {});
+    const provider = createSmsProvider("ubill", "production", {
+      ubillApiKey: "k",
+      ubillBrandId: 3,
+    });
+    expect(provider).toBeInstanceOf(UbillSmsProvider);
+    expect(error).not.toHaveBeenCalled();
+  });
+
+  it("throws a clear error when the key or brand id is missing", () => {
+    expect(() => createSmsProvider("ubill", "production", { ubillBrandId: 3 })).toThrow(
+      "SMS_PROVIDER=ubill needs UBILL_API_KEY and UBILL_BRAND_ID",
+    );
+    expect(() => createSmsProvider("ubill", "development", { ubillApiKey: "k" })).toThrow(
+      /UBILL_BRAND_ID/,
+    );
   });
 });
 

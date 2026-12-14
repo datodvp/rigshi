@@ -1,8 +1,28 @@
 # Production deployment checklist
 
 What has to be set up by hand before the pilot runs on real domains. The code never does these
-steps itself. Each item links to the doc with the details. Nothing here has been done yet (as of
-Milestone 7).
+steps itself. Each item links to the doc with the details. The dated **Progress** entries below
+are the history; the two sections right here are the current state.
+
+## Production right now (keep this current)
+
+| What        | State                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
+| ----------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Site        | `rigshi.ge` (owner dashboard), `admin.rigshi.ge` (super admin), `<slug>.rigshi.ge` (shop booking pages). Vercel project `rigshi/rigshi`, functions in `fra1` (D-43). Every push to `main` deploys. Project domains (2026-12-14): `rigshi.ge`, `www.rigshi.ge`, `admin.rigshi.ge`, `*.rigshi.ge` (`app.rigshi.ge` and `urigod.vercel.app` removed). **No Vercel-level redirect on `rigshi.ge`**: the app itself sends `www` to the bare domain (`src/proxy.ts`), so Vercel's suggested "`rigshi.ge` → `www`" redirect makes an endless loop (happened 2026-12-14 after editing the domain list; fixed by setting `rigshi.ge` to serve the project directly). |
+| **IP lock** | **Vercel Firewall rule "Only owner IP": every request not from the owner's home IP is denied**, on all domains, also the reminder cron call and uptime monitors. Change it in Vercel → project `rigshi` → Firewall. **Delete it at launch.**                                                                                                                                                                                                                                                                                                                                                                                                                |
+| Database    | Supabase project `Rigshi`, ref `ypvkubgssqparygzjaad`, Frankfurt. Keys for scripts in the untracked `.env.vercel-production` (never commit it).                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
+| SMS         | `SMS_PROVIDER=console`: no real SMS is sent (codes only in Vercel logs). A real provider is the user's choice (roadmap).                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
+| Test data   | Shop `madmen` has the fake 10-person team from `npm run fake-shop` (local-dummy-data.md).                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
+| Plans       | Vercel Hobby, Supabase Free. Pro plans before paying shops.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
+
+## Before launch (checklist)
+
+1. Delete the Vercel Firewall rule "Only owner IP" (above).
+2. Remove the fake team: `npm run fake-shop -- --shop madmen --remove --env .env.vercel-production --yes`.
+3. Delete other test shops, owners and bookings made while testing.
+4. Switch SMS to uBill (section 4), reminder Vault secrets (section 1).
+5. Vercel / Supabase Pro, backups, an uptime monitor (section 3; it needs step 1 first).
+6. Run section 5 "After going live".
 
 **Progress:** 2026-12-14 (later): the first Supabase project (`cynpojrgvzwandhhtlzn`) was in Mumbai,
 which made every page ~1 s slow (D-43). Replaced by project `Rigshi`, ref `ypvkubgssqparygzjaad`,
@@ -77,21 +97,21 @@ do: domain setup, admin user, Vault secrets, SMS provider, Pro plan before payin
 - The admin overview shows a red banner in the same case.
 - Search Vercel logs for `ALERT:` lines from time to time (SMS caps hit, broken config).
 
-## 4. SMS provider (placeholder, D-35)
+## 4. SMS provider (uBill, D-48)
 
-Only the `console` provider exists. Production refuses an unset `SMS_PROVIDER`; with an explicit
-`SMS_PROVIDER=console` (set since 2026-12-14 for testing, D-41) OTP codes and reminders are only
-written to the Vercel log with an `ALERT:` line, nothing is sent. Switch to a real provider before
-the first real shop. To add one (e.g. a Georgian bulk SMS service):
+The app sends SMS through uBill (`SMS_PROVIDER=ubill`, features/sms-ubill.md). Until it is set up,
+production runs with `SMS_PROVIDER=console` (D-41): codes and reminders are only written to the
+Vercel log with an `ALERT:` line, nothing is sent. To switch:
 
-1. Create `src/server/sms/<name>.ts` implementing `SmsProvider` (`send(to, text)`: `to` is E.164,
-   throw on any failure; add a timeout of about 5 s like the reminder sends).
-2. Add the name to `SMS_PROVIDERS` and the `switch` in `src/server/sms/index.ts`, and to
-   `PRODUCTION_SMS_PROVIDERS` in `src/server/env.ts`. Add its API key as an optional env var
-   (it must not fail the env schema; the provider checks it).
-3. Set `SMS_PROVIDER=<name>` and the key in Vercel. Reminder texts are Latin GSM-7, ≤ 160 chars
-   (one SMS each); OTP texts are Georgian (Unicode, so 70 chars per SMS).
-4. Test with one real phone before the pilot; update customer-booking.md and reminders.md.
+1. uBill account: register at ubill.ge, top up (10–20 ₾ to start), add the sender name and wait
+   for approval, note its brand id, copy the API key (company settings → API).
+2. Vercel → project `rigshi` → Environment Variables (Production): `SMS_PROVIDER=ubill`,
+   `UBILL_API_KEY`, `UBILL_BRAND_ID`. Redeploy.
+3. Test with one real phone: book on a shop page (login code arrives, sender name shows), and a
+   booking more than the reminder lead time ahead (reminder arrives once). Note: the IP lock also
+   blocks the reminder cron call until launch.
+4. Keep an eye on the uBill balance: when it is empty every send fails (`not_enough_sms` in the
+   Vercel log).
 
 ## 5. After going live
 

@@ -7,6 +7,9 @@ It has one Next.js 16 app, one Supabase (Postgres) database, and many shops. Eac
 its own domain. Georgian is the default language, English the second. Money is ₾ (GEL), the time
 zone is `Asia/Tbilisi`, and phones are Georgian mobiles (+995 5XX XXX XXX).
 
+**Production (`rigshi.ge`) is IP-locked to the owner until launch** (Vercel Firewall), and it has
+test data. What is live and the before-launch checklist: `docs/deployment.md`.
+
 **Read `docs/README.md` first.** It indexes the documentation of everything that is implemented:
 architecture, data model, availability engine, each feature, security, decisions and roadmap.
 Read the doc for the area you are about to change before you change it.

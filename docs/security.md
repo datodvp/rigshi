@@ -4,6 +4,14 @@ The brief says: do not cut backups, double-booking protection, RLS/permissions, 
 validation. This file says how each one is done and what is still open. Update it with every
 change to auth, limits, tokens or permissions.
 
+## Pre-launch IP lock (production, temporary)
+
+Until launch the whole production site is closed to everyone but the owner: a Vercel Firewall
+custom rule "Only owner IP" on project `rigshi` denies every request whose IP is not the owner's
+home IP. It is set in Vercel, not in code, so nothing in the repository shows it. It also blocks
+the reminder cron call from Supabase and uptime monitors. Details, and removing it at launch:
+deployment.md ("Production right now" and "Before launch").
+
 ## Trust boundaries
 
 | Actor             | How they reach data                                    | Guard                                                                                                                                                                                                      |
@@ -313,6 +321,13 @@ links must be the production `https://rigshi.ge`.
   5. the previous object is deleted best effort, **only** if `mediaObjectPath()` proves it is in
      bucket `media` under this shop's `{shop_id}/` folder (other URLs, e.g. set by hand, are left
      alone). Remove actions clear the column, then delete the object the same way.
+
+## SMS provider key
+
+`UBILL_API_KEY` (uBill company API key) is a server-only secret: never `NEXT_PUBLIC_`, never logged.
+`UbillSmsProvider` error messages carry only the HTTP status and uBill's status id, never the key,
+the phone number or the text. Login codes are flagged `otp: true`, so uBill adds its own per-number
+limits on top of `otpSendRules`.
 
 ## Customer verification (OTP)
 

@@ -2,7 +2,7 @@ import "server-only";
 import { z } from "zod";
 
 /** Real SMS senders. In production anything else (only "console") logs an ALERT (D-41). */
-export const PRODUCTION_SMS_PROVIDERS: readonly string[] = [];
+export const PRODUCTION_SMS_PROVIDERS: readonly string[] = ["ubill"];
 
 export const NO_REAL_SMS_PROVIDER =
   "no real SMS provider configured: set SMS_PROVIDER to a real provider in production (or SMS_PROVIDER=console to only log codes and reminders until one exists, D-41)";
@@ -25,7 +25,11 @@ export const serverEnvSchema = z.object({
   /** HMAC key for OTP code hashes. */
   OTP_SECRET: z.string().min(32),
   /** Unset means "console" in development. Production needs a real provider. */
-  SMS_PROVIDER: z.enum(["console"]).optional(),
+  SMS_PROVIDER: z.enum(["console", "ubill"]).optional(),
+  /** uBill (SMS_PROVIDER=ubill): company API key, secret, server only. */
+  UBILL_API_KEY: z.preprocess(trimmedOrUnset, z.string().optional()),
+  /** uBill: numeric id of the approved sender name (brandID). Garbage counts as unset. */
+  UBILL_BRAND_ID: z.coerce.number().int().positive().optional().catch(undefined),
   /**
    * Bearer secret of POST /api/cron/reminders (sent by pg_cron/pg_net from
    * Vault). Deliberately lenient: length and the local value are checked by

@@ -49,7 +49,7 @@ export async function requestOtp(
   if (error) throw error;
 
   try {
-    await getSmsProvider().send(phone, otpSmsText(params.shopName, code));
+    await getSmsProvider().send(phone, otpSmsText(params.shopName, code), { otp: true });
   } catch (e) {
     console.error("OTP SMS failed", {
       phone: maskPhone(phone),
