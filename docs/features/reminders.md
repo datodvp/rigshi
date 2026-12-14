@@ -170,7 +170,7 @@ check after 10 s, 10 s per domain). It never changes the route's response.
     `force-dynamic`, `Cache-Control: no-store`): 200 `{"ok":true}` when fresh, 503
     `{"ok":false}` when stale or the DB read fails (logged `[health] heartbeat read failed`).
     Nothing else in the body. Point a free external uptime monitor at
-    `https://app.rigshi.ge/api/health` (alert on non-200).
+    `https://rigshi.ge/api/health` (alert on non-200).
   - The admin `(app)` layout shows a red banner when `getJobHealth(now).stale` (rendered by the
     UI; a throw there should not break the admin page).
 
@@ -213,7 +213,7 @@ null where id in (…) and shop_id in (…) and reminder_sent_at is not null` (`
     production, the local value. Locally it is `local-dev-reminder-secret-0123456789abcdef` (the same as the local Vault value
     from `supabase/seed.sql`).
   - `APP_PORT`: development only. Default 3000, and garbage falls back to 3000 (`.catch`).
-  - Production: create the Vault secrets (URL `https://app.rigshi.ge/api/cron/reminders` or any
+  - Production: create the Vault secrets (URL `https://rigshi.ge/api/cron/reminders` or any
     host of the deployment, plus a random secret) and set `CRON_SECRET` in Vercel to the same
     secret.
 

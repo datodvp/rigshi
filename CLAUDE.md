@@ -44,8 +44,8 @@ The user wants every session to be able to pick up the project from the docs alo
 | `npm run test:race`                                                          | 8 parallel bookings for one slot; exactly 1 must succeed. Run it after touching the booking write path.           |
 | `npm run build`                                                              | Production build.                                                                                                 |
 
-Local URLs: shop `http://demo.localhost:3000`, dashboard `http://app.localhost:3000`, admin
-`http://admin.localhost:3000`, landing `http://localhost:3000`, Supabase Studio
+Local URLs: shop `http://demo.localhost:3000`, owner dashboard `http://localhost:3000`, admin
+`http://admin.localhost:3000`, Supabase Studio
 `http://127.0.0.1:54323`. In development, SMS codes are printed to the dev-server console as
 `[SMS to +995…] … კოდია 1234`.
 

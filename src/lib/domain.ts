@@ -30,7 +30,7 @@ export type NormalizedDomain = { ok: true; domain: string } | { ok: false };
  *   - not localhost / *.localhost; not rootDomain, the hosting provider's own
  *     domains (ALWAYS_BLOCKED: vercel.app, vercel.com) or `platformDomains`
  *     (env PLATFORM_DOMAINS), nor any subdomain of them: those are platform
- *     hosts (landing, app., admin., slug sites, deployment URLs) that a shop
+ *     hosts (the root dashboard, www., admin., slug sites, deployment URLs) that a shop
  *     must never claim.
  */
 export function normalizeCustomDomain(

@@ -6,13 +6,14 @@ There is one Next.js 16 app (App Router, React 19, Tailwind 4, TypeScript strict
 (Vercel), backed by one Supabase project (Postgres 17, Auth, Storage, pg_cron + pg_net for scheduled jobs). Every shop is
 a row in `public.shops`. A shop is reached by host:
 
-| Host                                                                       | Target                             | Internal route |
-| -------------------------------------------------------------------------- | ---------------------------------- | -------------- |
-| `{slug}.{ROOT_DOMAIN}` (e.g. `madmen.rigshi.ge`, locally `demo.localhost`) | that shop's booking site           | `/s/[host]/…`  |
-| a custom domain (e.g. `madmen.ge`, `www.` stripped)                        | that shop's booking site           | `/s/[host]/…`  |
-| `app.{ROOT_DOMAIN}`                                                        | shop owner dashboard (Milestone 4) | `/dashboard/…` |
-| `admin.{ROOT_DOMAIN}`                                                      | super admin                        | `/admin/…`     |
-| `{ROOT_DOMAIN}`, `www.{ROOT_DOMAIN}`                                       | placeholder landing page           | `/landing/…`   |
+| Host                                                                       | Target                              | Internal route |
+| -------------------------------------------------------------------------- | ----------------------------------- | -------------- |
+| `{slug}.{ROOT_DOMAIN}` (e.g. `madmen.rigshi.ge`, locally `demo.localhost`) | that shop's booking site            | `/s/[host]/…`  |
+| a custom domain (e.g. `madmen.ge`, `www.` stripped)                        | that shop's booking site            | `/s/[host]/…`  |
+| `{ROOT_DOMAIN}`                                                            | shop owner login + dashboard (D-42) | `/dashboard/…` |
+| `admin.{ROOT_DOMAIN}`                                                      | super admin                         | `/admin/…`     |
+| `www.{ROOT_DOMAIN}`                                                        | 308 redirect to `{ROOT_DOMAIN}`     | (none)         |
+| `app.{ROOT_DOMAIN}`                                                        | nothing: reserved slug `app` → 404  | `/s/[host]/…`  |
 
 `ROOT_DOMAIN` is an env var: `localhost` locally, `rigshi.ge` in production.
 
@@ -20,8 +21,8 @@ a row in `public.shops`. A shop is reached by host:
 
 1. **`src/proxy.ts`** (Next 16's name for middleware) runs on every page request except
    `api/`, `_next/*` and static files. It calls `classifyHost()` from `src/lib/hosts.ts` and
-   **rewrites** the URL into the internal tree. On shop and landing hosts it does no database or
-   auth access. On the **app and admin hosts only**, when an `sb-*-auth-token` cookie is present, it
+   **rewrites** the URL into the internal tree. On shop hosts it does no database or
+   auth access. On the **root (dashboard) and admin hosts only**, when an `sb-*-auth-token` cookie is present, it
    refreshes the Supabase session (`createServerClient` + `auth.getClaims()`), writes the new
    cookies into the request (so Server Components see them) and onto the rewrite response. This is
    needed because Server Components can't set cookies. It is not an auth check (see 4).
@@ -38,7 +39,7 @@ a row in `public.shops`. A shop is reached by host:
 3. **Server Actions** (`src/app/s/[host]/actions.ts`) call `requestContext()`, which resolves
    the shop from the Host header and the client IP from proxy headers. **The client never sends a
    shop id.**
-4. **Dashboard (`app.` host → `/dashboard/…`)**: pages call `requireOwner()` and the page loaders
+4. **Dashboard (root host → `/dashboard/…`)**: pages call `requireOwner()` and the page loaders
    in `src/server/dashboard/`; Server Actions in `src/app/dashboard/actions/*.ts` are thin wrappers
    around `src/server/dashboard/*` mutations, each run through `ownerAction()` (owner check → Zod →
    run → log + `"unknown"` on unexpected errors → `revalidatePath("/dashboard", "layout")`). The

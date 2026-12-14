@@ -6,7 +6,7 @@ function validPort(raw: string): string | null {
   return /^\d{1,5}$/.test(raw) && +raw >= 1 && +raw <= 65535 ? String(+raw) : null;
 }
 
-/** Port of a Host header value ("app.localhost:3000" → "3000"), or "". */
+/** Port of a Host header value ("localhost:3000" → "3000"), or "". */
 function hostPort(host: string | null | undefined): string {
   return /:(\d{1,5})$/.exec(host ?? "")?.[1] ?? "";
 }
@@ -29,7 +29,7 @@ function hostPort(host: string | null | undefined): string {
  *
  * The dev port is `env.port` when given (the reminder job passes APP_PORT,
  * since it has no browser request), else the port of `env.requestHost` (the
- * dashboard's own Host header, app.localhost:3000 → :3000): shop and
+ * dashboard's own Host header, localhost:3000 → :3000): shop and
  * dashboard hosts are always served by the same Next server. Invalid ports
  * are ignored.
  */
@@ -55,11 +55,13 @@ export function shopSiteUrl(
  * Base URL of the owner dashboard (pure), used for owner invite / password
  * links built by the super admin:
  *
- *   production  → https://app.{ROOT_DOMAIN}
- *   development → http://app.{ROOT_DOMAIN}{:port}
+ *   production  → https://{ROOT_DOMAIN}
+ *   development → http://{ROOT_DOMAIN}{:port}
+ *
+ * The dashboard lives on the root domain itself (D-42).
  *
  * The dev port is the port of `env.requestHost` (the admin's own Host header;
- * admin and app hosts are served by the same Next server), else `env.port`
+ * admin and root hosts are served by the same Next server), else `env.port`
  * (APP_PORT). Invalid ports are ignored.
  */
 export function dashboardAppUrl(env: {
@@ -68,7 +70,7 @@ export function dashboardAppUrl(env: {
   requestHost?: string | null;
   port?: string | number | null;
 }): string {
-  if (!env.development) return `https://app.${env.rootDomain}`;
+  if (!env.development) return `https://${env.rootDomain}`;
   const port = validPort(hostPort(env.requestHost)) ?? validPort(String(env.port ?? ""));
-  return `http://app.${env.rootDomain}${port ? `:${port}` : ""}`;
+  return `http://${env.rootDomain}${port ? `:${port}` : ""}`;
 }

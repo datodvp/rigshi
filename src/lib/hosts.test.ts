@@ -5,9 +5,9 @@ describe("classifyHost", () => {
   const root = "rigshi.ge";
 
   it("routes platform hosts", () => {
-    expect(classifyHost("rigshi.ge", root)).toEqual({ kind: "landing" });
-    expect(classifyHost("www.rigshi.ge", root)).toEqual({ kind: "landing" });
-    expect(classifyHost("app.rigshi.ge", root)).toEqual({ kind: "app" });
+    expect(classifyHost("rigshi.ge", root)).toEqual({ kind: "app" });
+    expect(classifyHost("RIGSHI.ge.", root)).toEqual({ kind: "app" });
+    expect(classifyHost("www.rigshi.ge", root)).toEqual({ kind: "www" });
     expect(classifyHost("ADMIN.rigshi.ge.", root)).toEqual({ kind: "admin" });
   });
 
@@ -16,6 +16,8 @@ describe("classifyHost", () => {
       kind: "site",
       lookup: { slug: "madmen" },
     });
+    // app. is no platform host any more (D-42): it is the reserved slug "app" (404).
+    expect(classifyHost("app.rigshi.ge", root)).toEqual({ kind: "site", lookup: { slug: "app" } });
     expect(classifyHost("a.b.rigshi.ge", root)).toEqual({ kind: "site", lookup: { slug: "" } });
   });
 
@@ -27,8 +29,7 @@ describe("classifyHost", () => {
   });
 
   it("works with localhost in development", () => {
-    expect(classifyHost("localhost:3000", "localhost")).toEqual({ kind: "landing" });
-    expect(classifyHost("app.localhost:3000", "localhost")).toEqual({ kind: "app" });
+    expect(classifyHost("localhost:3000", "localhost")).toEqual({ kind: "app" });
     expect(classifyHost("demo.localhost:3000", "localhost")).toEqual({
       kind: "site",
       lookup: { slug: "demo" },

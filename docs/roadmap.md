@@ -9,7 +9,7 @@ Keep this in sync with the milestone checklist in `/README.md`.
 | 1   | Foundation: schema, RLS, seed, host routing, i18n, env, README                                    | ✅ done (`b5885b9`) | docs: architecture.md, data-model.md |
 | 2   | Availability engine: pure logic, tests, exclusion constraint, transactional booking               | ✅ done (`b5885b9`) | docs: availability-engine.md         |
 | 3   | Customer booking page: 3 paths, "any", OTP, 180-day device, confirmation, cancel link, SMS limits | ✅ done (`4e46bbc`) | docs: features/customer-booking.md   |
-| 4   | Shop dashboard (`app.` host)                                                                      | ✅ done (`ad8088d`) | docs: features/shop-dashboard.md     |
+| 4   | Shop dashboard (`app.` host; root domain since D-42)                                              | ✅ done (`ad8088d`) | docs: features/shop-dashboard.md     |
 | 5   | Reminders                                                                                         | ✅ done (`ec3f92f`) | docs: features/reminders.md          |
 | 6   | Super admin and domains (`admin.` host)                                                           | ✅ done (`b6f35b3`) | docs: features/super-admin.md        |
 | 7   | Pilot polish                                                                                      | ✅ done (`3499c5c`) | docs: deployment.md, D-34 … D-37     |
@@ -97,9 +97,12 @@ incl. TOTP, Vault secrets, uptime monitor, backups / PITR decision), a live Verc
 ### Rename to Rigshi (2026-12-14)
 
 The product is now **Rigshi** on `rigshi.ge` (D-40): code, texts, docs, seed, tests and the new
-migration `20261214000001_rename_rigshi.sql` (cron job names). Still manual: renaming the GitHub
-repo and organization, the Vercel project/team and the Supabase project name; then the domain
-setup in deployment.md.
+migration `20261214000001_rename_rigshi.sql` (cron job names). The GitHub repo, Vercel
+team/project and Supabase project are renamed too (the GitHub organization is not); `rigshi.ge`
+is connected (deployment.md "Progress").
+
+Since D-42 the owner login and dashboard live on `rigshi.ge` itself (`www.` redirects there,
+`app.` is gone, no landing page).
 
 ## Open items / known gaps
 

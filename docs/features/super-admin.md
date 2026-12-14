@@ -269,11 +269,11 @@ user, sends nothing) + membership + invite link; existing shopless account → u
 `"recovery"` only on GoTrue error code `email_exists` (confirmed account). No token is generated
 unless its link is returned. The link: `buildInviteLink`:
 `{appUrl}/auth/confirm?token_hash={properties.hashed_token}&type={type}`,
-`expiresAt = now + 24 h`. `appUrl = dashboardAppUrl(...)`: `https://app.{ROOT_DOMAIN}` in
-production, `http://app.{ROOT_DOMAIN}:{port of the admin's Host, else APP_PORT}` in development.
+`expiresAt = now + 24 h`. `appUrl = dashboardAppUrl(...)`: `https://{ROOT_DOMAIN}` in
+production, `http://{ROOT_DOMAIN}:{port of the admin's Host, else APP_PORT}` in development.
 The GoTrue `action_link` (implicit flow, tokens in the URL fragment) is never used.
 
-**Confirm.** Proxy rewrites `app.{root}/auth/confirm` → `/dashboard/auth/confirm`. GET (page):
+**Confirm.** Proxy rewrites `{root}/auth/confirm` → `/dashboard/auth/confirm`. GET (page):
 `readConfirmLink` validates the query only (Zod: `token_hash` `[A-Za-z0-9_-]{8,256}`, `type`
 invite|recovery only) and renders the button. POST (`confirmLinkAction`): `confirmEmailLink` →
 `userDb().auth.verifyOtp({ token_hash, type })` → session cookies on the Server Action response

@@ -173,8 +173,8 @@ Proven by `npm run test:race`. Details are in data-model.md.
 | Setting                             | Value                                                                                                                                                                           |
 | ----------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Allow new users to sign up          | off (`enable_signup = false`)                                                                                                                                                   |
-| Site URL                            | `https://app.rigshi.ge`                                                                                                                                                         |
-| Redirect URLs                       | `https://app.rigshi.ge/**`, `https://admin.rigshi.ge/**` (no localhost, no wildcard hosts)                                                                                      |
+| Site URL                            | `https://rigshi.ge`                                                                                                                                                             |
+| Redirect URLs                       | `https://rigshi.ge/**`, `https://admin.rigshi.ge/**` (no localhost, no wildcard hosts)                                                                                          |
 | Email OTP expiration (`otp_expiry`) | `86400` (24 h; the GoTrue maximum, invite/recovery link lifetime)                                                                                                               |
 | MFA → TOTP (authenticator app)      | enabled (enroll + verify), matching `auth.mfa.totp` in `supabase/config.jsonc`. Required: without it no admin can reach `aal2`                                                  |
 | Require current password on update  | on (`auth.email.require_current_password`; Authentication → Providers → Email). Without it any access token changes the password via `PUT /auth/v1/user` (M7 review, finding 1) |
@@ -183,7 +183,7 @@ Proven by `npm run test:race`. Details are in data-model.md.
 | Email templates / SMTP              | not needed: no email is sent (D-29). Keep Supabase's built-in mailer unused (it is heavily rate-limited)                                                                        |
 
 The confirm route is on the dashboard host (`/auth/confirm`), so the app URL in the generated
-links must be the production `https://app.rigshi.ge`.
+links must be the production `https://rigshi.ge`.
 
 ### Admin session and link handling (server side, `src/server/admin/`, `src/server/dashboard/password.ts`)
 
@@ -231,7 +231,7 @@ links must be the production `https://app.rigshi.ge`.
   (`otp_expiry`; `INVITE_LINK_TTL_MS` only displays it). Tokens are only generated for a link
   that is returned (no token is generated just to look a user up; `email_exists` is matched by
   error code only).
-- **Confirm step** `app.{root}/auth/confirm?token_hash=…&type=…` (page
+- **Confirm step** `{root}/auth/confirm?token_hash=…&type=…` (page
   `src/app/dashboard/auth/confirm/page.tsx` + `confirmLinkAction` in
   `src/app/dashboard/actions/password.ts`): the GET only validates the query
   (`readConfirmLink`) and shows a button; the POST verifies (`confirmEmailLink` → `verifyOtp`)
@@ -667,7 +667,7 @@ these.
 - A real SMS provider (the user's choice), probably with delivery-failure monitoring.
 - Reminder delivery failures are only logged (at-most-once, D-26); no alerting yet.
 - The reminder heartbeat (Milestone 7) only alerts if someone looks: set up a free external
-  uptime monitor on `https://app.rigshi.ge/api/health` before the pilot (alert on non-200).
+  uptime monitor on `https://rigshi.ge/api/health` before the pilot (alert on non-200).
 - Production: create the Vault secrets `reminder_job_url` / `reminder_job_secret` and set
   `CRON_SECRET` to the same value, else no reminders are sent (the job is a silent no-op).
 - Backups: Supabase daily backups on the paid plan / PITR. Decide before the pilot (Milestone 7).

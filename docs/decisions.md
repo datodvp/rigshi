@@ -16,7 +16,7 @@ every decision with trade-offs or any deviation from the brief. If a decision is
 ### D-2 Host-based multi-tenancy with internal rewrites (M1)
 
 - **Decision:** `src/proxy.ts` rewrites by host to `/s/[host]`, `/dashboard`, `/admin` or
-  `/landing`. The shop is resolved from the Host header on the server, never from client input.
+  `/landing` (since D-42: root domain → `/dashboard`, no landing). The shop is resolved from the Host header on the server, never from client input.
 - **Why:** Custom domains need host routing anyway, and it keeps shop URLs clean.
 - **Consequences:** Every page is dynamic. `routeHostMatches` blocks direct `/s/other-host` access.
 
@@ -316,7 +316,7 @@ LOCKED`) **before** the app sends. A failed send is logged by the app and not re
 - **Context:** The first version verified the token on `GET /auth/confirm`. Chat-app link
   previews and mail / antivirus scanners fetch URLs before the recipient does, which would use up
   the single-use token, and the owner would see `link_invalid`.
-- **Decision:** `GET app.{root}/auth/confirm?token_hash=…&type=…` (a page) only validates the
+- **Decision:** `GET {root}/auth/confirm?token_hash=…&type=…` (a page) only validates the
   query and shows a "Continue" button; the form POST (`confirmLinkAction`) verifies the token
   (`verifyOtp`), sets the session and redirects to `/set-password` (Supabase's recommended
   pattern). It also works without JavaScript.
@@ -442,3 +442,20 @@ LOCKED`) **before** the app sends. A failed send is logged by the app and not re
   customer can't finish an online booking; that's acceptable while there are no real shops. OTP
   codes sit in the log (one-time, 5-minute, hashed in the DB; still a reason to switch before the
   pilot). Must be replaced by a real provider before the first real shop (deployment.md).
+
+### D-42 Owner dashboard on the root domain; no app. host, no landing page (2026-12-14)
+
+- **Context:** The user wants `rigshi.ge` itself to show the owner login and, after login, the
+  shop's dashboard. Still in development, so no invite links or bookmarks had to keep working.
+- **Decision:** `classifyHost()` (`src/lib/hosts.ts`) maps `{ROOT_DOMAIN}` to the dashboard
+  (`kind: "app"`, rewritten to `/dashboard/…`); `www.{ROOT_DOMAIN}` is `kind: "www"` and the proxy
+  answers a 308 to the root, so owners have one cookie host. `app.{ROOT_DOMAIN}` is no platform
+  host any more; it falls through to the reserved slug `app` and answers 404. The placeholder
+  landing page (`src/app/landing`, messages `landing.*`) is deleted. `dashboardAppUrl()` (invite
+  and reset links) returns `https://{ROOT_DOMAIN}` / `http://{ROOT_DOMAIN}:{port}`. Locally the
+  dashboard is `http://localhost:3000`; Supabase Site URL / redirect URLs follow
+  (`supabase/config.jsonc`, production auth settings in security.md).
+- **Trade-offs:** No public marketing page; when one is needed it has to share the root host with
+  the login (e.g. a public page at `/` for signed-out visitors) or move to another host. Owner
+  session cookies stay host-only on the root domain, so browsers don't send them to
+  `{slug}.{ROOT_DOMAIN}` shop pages.

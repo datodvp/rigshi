@@ -2,18 +2,19 @@
  * Host classification shared by the proxy (routing) and the server (shop
  * lookup). Pure: no I/O, safe to import anywhere.
  *
- *   rigshi.ge, www.rigshi.ge  → landing
- *   app.rigshi.ge             → dashboard
+ *   rigshi.ge                 → owner dashboard (login + shop management, D-42)
+ *   www.rigshi.ge             → redirect to rigshi.ge (one cookie host)
  *   admin.rigshi.ge           → super admin
  *   {slug}.rigshi.ge          → shop booking site (by slug)
  *   anything else             → shop booking site (by custom domain)
  *
- * Locally ROOT_DOMAIN=localhost, so demo.localhost:3000, app.localhost:3000 …
+ * Locally ROOT_DOMAIN=localhost, so localhost:3000 (dashboard), demo.localhost:3000 …
+ * app.rigshi.ge is no special host any more: it is the reserved slug "app" (404).
  */
 
 export type HostTarget =
-  | { kind: "landing" }
   | { kind: "app" }
+  | { kind: "www" }
   | { kind: "admin" }
   | { kind: "site"; lookup: { slug: string } | { domain: string } };
 
@@ -31,8 +32,8 @@ export function classifyHost(rawHost: string | null | undefined, rootDomain: str
   const host = normalizeHost(rawHost ?? "");
   const root = normalizeHost(rootDomain);
 
-  if (host === "" || host === root || host === `www.${root}`) return { kind: "landing" };
-  if (host === `app.${root}`) return { kind: "app" };
+  if (host === "" || host === root) return { kind: "app" };
+  if (host === `www.${root}`) return { kind: "www" };
   if (host === `admin.${root}`) return { kind: "admin" };
 
   if (host.endsWith(`.${root}`)) {

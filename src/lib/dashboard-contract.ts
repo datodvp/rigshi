@@ -1,5 +1,5 @@
 /**
- * Contract between the shop owner dashboard UI (app.{root}, internal route
+ * Contract between the shop owner dashboard UI ({root}, internal route
  * /dashboard) and its server layer. Types only, safe to import from client
  * code.
  *

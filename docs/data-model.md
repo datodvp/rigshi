@@ -527,10 +527,10 @@ Inspect: `select * from cron.job;`, `select * from cron.job_run_details order by
 
 No secret is in a migration. `trigger_reminder_job()` reads:
 
-| Name                  | Value                                                                             |
-| --------------------- | --------------------------------------------------------------------------------- |
-| `reminder_job_url`    | full URL of the app's cron route, e.g. `https://app.rigshi.ge/api/cron/reminders` |
-| `reminder_job_secret` | bearer token; must equal the app's `CRON_SECRET` env var                          |
+| Name                  | Value                                                                         |
+| --------------------- | ----------------------------------------------------------------------------- |
+| `reminder_job_url`    | full URL of the app's cron route, e.g. `https://rigshi.ge/api/cron/reminders` |
+| `reminder_job_secret` | bearer token; must equal the app's `CRON_SECRET` env var                      |
 
 Production setup (SQL editor, as `postgres`), once per project:
 
@@ -577,7 +577,7 @@ because nothing is claimed before the route authorises the call).
   email confirmed) and `auth.identities` (provider `email`). The `auth.users` token columns
   (`confirmation_token`, `recovery_token`, `email_change*`, `phone_change*`,
   `reauthentication_token`) are set to `''`: GoTrue fails to load a user whose token columns are
-  null. Sign in at `http://app.localhost:3000/login`, or
+  null. Sign in at `http://localhost:3000/login`, or
   `POST /auth/v1/token?grant_type=password` with the publishable key.
 - **Platform admin login (local only, test credentials):** `admin@rigshi.test` /
   `demo-admin-pass`, user id `00000000-0000-4000-8000-0000000000e1`, row in `platform_admins`,
@@ -598,14 +598,14 @@ because nothing is claimed before the route authorises the call).
 Local values; production is set by hand in the Supabase dashboard (Authentication settings), see
 security.md "Production auth settings".
 
-| Setting                                           | Local                                                            | Why                                                                                               |
-| ------------------------------------------------- | ---------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
-| `auth.enable_signup`                              | `false`                                                          | owners are created by the admin only                                                              |
-| `auth.site_url`                                   | `http://app.localhost:3000`                                      | dashboard                                                                                         |
-| `auth.additional_redirect_urls`                   | `http://app.localhost:3000/**`, `http://admin.localhost:3000/**` | redirect allow-list                                                                               |
-| `auth.email.otp_expiry`                           | `86400` (24 h, GoTrue maximum; was 3600)                         | lifetime of the one-time invite / password-reset links the admin generates (`generateLink`, D-29) |
-| `auth.email.enable_confirmations`                 | `false`                                                          | invited users are confirmed by verifying the invite link                                          |
-| `auth.mfa.totp.enroll_enabled` / `verify_enabled` | `true` (Milestone 7)                                             | platform admins must use an authenticator app (aal2, D-34); owners don't use MFA                  |
+| Setting                                           | Local                                                        | Why                                                                                               |
+| ------------------------------------------------- | ------------------------------------------------------------ | ------------------------------------------------------------------------------------------------- |
+| `auth.enable_signup`                              | `false`                                                      | owners are created by the admin only                                                              |
+| `auth.site_url`                                   | `http://localhost:3000`                                      | dashboard                                                                                         |
+| `auth.additional_redirect_urls`                   | `http://localhost:3000/**`, `http://admin.localhost:3000/**` | redirect allow-list                                                                               |
+| `auth.email.otp_expiry`                           | `86400` (24 h, GoTrue maximum; was 3600)                     | lifetime of the one-time invite / password-reset links the admin generates (`generateLink`, D-29) |
+| `auth.email.enable_confirmations`                 | `false`                                                      | invited users are confirmed by verifying the invite link                                          |
+| `auth.mfa.totp.enroll_enabled` / `verify_enabled` | `true` (Milestone 7)                                         | platform admins must use an authenticator app (aal2, D-34); owners don't use MFA                  |
 
 Changing `config.jsonc` needs `supabase stop` + `supabase start` (`db reset` does not reload auth
 settings). Check with `docker inspect supabase_auth_rigshi` → `GOTRUE_MAILER_OTP_EXP=86400`.

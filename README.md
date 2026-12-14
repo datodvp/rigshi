@@ -3,12 +3,12 @@
 White-label online booking for barbershops and beauty salons in Georgia.
 One Next.js app and one Supabase database serve every shop. Each shop has its own domain.
 
-| Host                                   | Serves                             |
-| -------------------------------------- | ---------------------------------- |
-| `{slug}.rigshi.ge` / shop's own domain | Shop booking page                  |
-| `app.rigshi.ge`                        | Shop owner dashboard (Milestone 4) |
-| `admin.rigshi.ge`                      | Super admin (Milestone 6)          |
-| `rigshi.ge`                            | Placeholder landing page           |
+| Host                                   | Serves                       |
+| -------------------------------------- | ---------------------------- |
+| `{slug}.rigshi.ge` / shop's own domain | Shop booking page            |
+| `admin.rigshi.ge`                      | Super admin (Milestone 6)    |
+| `rigshi.ge`                            | Shop owner login + dashboard |
+| `www.rigshi.ge`                        | Redirects to `rigshi.ge`     |
 
 **Documentation:** start at [docs/README.md](docs/README.md) (architecture, data model, availability
 engine, features, security, decisions, roadmap). AI sessions also read [CLAUDE.md](CLAUDE.md).
@@ -27,9 +27,8 @@ src/
   lib/                 Shared pure helpers (host routing, settings schema)
   app/
     s/[host]/          Shop booking site  (proxy rewrites shop hosts here)
-    dashboard/         app.* host
+    dashboard/         root domain (owner login + dashboard)
     admin/             admin.* host
-    landing/           root domain
   i18n/                next-intl config (locale from cookie → shop default → ka)
   proxy.ts             Host-based routing (Next 16's name for middleware)
 messages/              ka.json, en.json
@@ -59,9 +58,8 @@ Open in Chrome or Edge (`*.localhost` resolves to your machine without editing t
 
 - http://demo.localhost:3000: Demo Barbershop booking page. In development, SMS codes are printed
   to the `npm run dev` console as `[SMS to +995…]` instead of being sent
-- http://app.localhost:3000: shop owner dashboard (local login `owner@demo.test` / `demo-owner-pass`, seed data only)
+- http://localhost:3000: shop owner dashboard (local login `owner@demo.test` / `demo-owner-pass`, seed data only)
 - http://admin.localhost:3000: super admin (local seed login in docs/features/super-admin.md)
-- http://localhost:3000: landing page
 - http://nope.localhost:3000: unknown shop (404)
 - Supabase Studio: http://127.0.0.1:54323
 

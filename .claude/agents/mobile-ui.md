@@ -22,7 +22,7 @@ This Next.js version has breaking changes. Read the relevant guide in `node_modu
 ## How to verify (always)
 
 1. `npm run typecheck` and `npm run lint`.
-2. Start the app with `preview_start` (config "rigshi-dev"). The shop is at http://demo.localhost:3000, the dashboard at http://app.localhost:3000.
+2. Start the app with `preview_start` (config "rigshi-dev"). The shop is at http://demo.localhost:3000, the owner dashboard at http://localhost:3000, the admin at http://admin.localhost:3000.
 3. `resize_window` to width 360 × height 740, then walk through the flow you changed in **both** languages and check the console for errors. Reset the window to the desktop preset at the end.
 
 Report what changed and what you checked in the browser.

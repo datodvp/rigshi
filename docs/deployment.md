@@ -4,7 +4,7 @@ What has to be set up by hand before the pilot runs on real domains. The code ne
 steps itself. Each item links to the doc with the details. Nothing here has been done yet (as of
 Milestone 7).
 
-**Progress:** 2026-12-14: product renamed Urigod → Rigshi (D-40). Domain `rigshi.ge` bought at domenebi.ge. GitHub repo is now `github.com/datodvp/rigshi` (remote `origin`), Vercel team/project `rigshi/rigshi`, Supabase project "Rigshi"; `ROOT_DOMAIN=rigshi.ge` set in Vercel; `SMS_PROVIDER=console` added (D-41). Live: `rigshi.ge` and `www` 200, `app` and `admin` redirect to `/login`. Domains `rigshi.ge`, `www`, `app`, `admin` and `*.rigshi.ge` added to the Vercel project; they work once the nameservers at domenebi.ge are `ns1.vercel-dns.com` / `ns2.vercel-dns.com` (needed for the wildcard certificate). The 2026-12-08 entry below uses the names from before the rename.
+**Progress:** 2026-12-14: product renamed Urigod → Rigshi (D-40). Domain `rigshi.ge` bought at domenebi.ge. GitHub repo is now `github.com/datodvp/rigshi` (remote `origin`), Vercel team/project `rigshi/rigshi`, Supabase project "Rigshi"; `ROOT_DOMAIN=rigshi.ge` set in Vercel; `SMS_PROVIDER=console` added (D-41). Live: `rigshi.ge` and `www` 200, `app` and `admin` redirect to `/login`. **Pre-launch lock:** Vercel Firewall custom rule "Only owner IP" (deny when the IP is not the owner's home IP) on project `rigshi`, set with `vercel firewall rules add` + `publish`. It blocks every domain of the project, including the reminder cron call from Supabase (`/api/cron/reminders`) and any uptime monitor. If the owner's IP changes, edit the rule (Vercel → project → Firewall); delete it at launch. Domains `rigshi.ge`, `www`, `app`, `admin` and `*.rigshi.ge` added to the Vercel project; they work once the nameservers at domenebi.ge are `ns1.vercel-dns.com` / `ns2.vercel-dns.com` (needed for the wildcard certificate). The 2026-12-08 entry below uses the names from before the rename.
 
 2026-12-08: Supabase project `Urigod` (ref `cynpojrgvzwandhhtlzn`, linked in
 `supabase/.temp`) created; all 12 migrations pushed with `npx supabase db push --remote`;
@@ -26,7 +26,7 @@ do: domain setup, admin user, Vault secrets, SMS provider, Pro plan before payin
   `npx supabase link` + `npx supabase db push`. **Never run `seed.sql` in production** (it creates
   the local test logins).
 - **Auth settings** (dashboard → Authentication): see security.md "Production auth settings"
-  (signup off, Site URL `https://app.rigshi.ge`, redirect URLs, `otp_expiry` 86400, confirm email
+  (signup off, Site URL `https://rigshi.ge`, redirect URLs, `otp_expiry` 86400, confirm email
   off, minimum password length 12+, **MFA → TOTP enabled**, D-34, **Require current password on
   update = on** (Authentication → Providers → Email; without it any owner or admin access token can
   change the password without knowing the old one, M7 review finding 1). Raise `PASSWORD_MIN_LENGTH` in
@@ -44,7 +44,7 @@ do: domain setup, admin user, Vault secrets, SMS provider, Pro plan before payin
   ```
 
 - **Vault secrets** for the reminder job: data-model.md "Vault secrets"
-  (`reminder_job_url` = `https://app.rigshi.ge/api/cron/reminders`, `reminder_job_secret` = a
+  (`reminder_job_url` = `https://rigshi.ge/api/cron/reminders`, `reminder_job_secret` = a
   random 32+ char value, the same as `CRON_SECRET`).
 - **Backups:** the Pro plan keeps daily backups for 7 days. Point-in-time recovery is a paid
   add-on; decide before the pilot (roadmap.md open items).
@@ -56,7 +56,7 @@ do: domain setup, admin user, Vault secrets, SMS provider, Pro plan before payin
   `ROOT_DOMAIN=rigshi.ge`, `OTP_SECRET` (new random value, never the local one), `CRON_SECRET`,
   `SMS_PROVIDER` (see 4), `VERCEL_TOKEN` + `VERCEL_PROJECT_ID` (+ `VERCEL_TEAM_ID`) for custom
   domains, optional `PLATFORM_DOMAINS`.
-- Domains: `rigshi.ge`, `www.rigshi.ge`, `app.rigshi.ge`, `admin.rigshi.ge` and the wildcard
+- Domains: `rigshi.ge` (owner dashboard, D-42), `www.rigshi.ge`, `admin.rigshi.ge` and the wildcard
   `*.rigshi.ge` (shop subdomains; needs Vercel nameservers for the wildcard certificate). Shops'
   own domains are added by the admin panel through the Vercel API (features/super-admin.md).
 - The first live use of the Vercel domains API is untested (features/super-admin.md "Known gaps"):
@@ -65,7 +65,7 @@ do: domain setup, admin user, Vault secrets, SMS provider, Pro plan before payin
 ## 3. Monitoring (free)
 
 - Add an uptime monitor (any free service, e.g. UptimeRobot) for
-  `https://app.rigshi.ge/api/health` every 5 minutes. It answers 503 when the reminder job has
+  `https://rigshi.ge/api/health` every 5 minutes. It answers 503 when the reminder job has
   not run for 15 minutes or the database is unreachable (D-36, features/reminders.md).
 - The admin overview shows a red banner in the same case.
 - Search Vercel logs for `ALERT:` lines from time to time (SMS caps hit, broken config).
@@ -90,4 +90,4 @@ the first real shop. To add one (e.g. a Georgian bulk SMS service):
 
 - Book once on a shop page with a real phone, cancel with the SMS link, and check that a reminder
   arrives (bookings more than the reminder lead time ahead).
-- Check `https://app.rigshi.ge/api/health` answers 200 a few minutes after deployment.
+- Check `https://rigshi.ge/api/health` answers 200 a few minutes after deployment.

@@ -7,13 +7,13 @@ describe("buildInviteLink", () => {
   it("points at the dashboard confirm route with the hashed token and type, valid 24 h", () => {
     expect(
       buildInviteLink({
-        appUrl: "https://app.rigshi.ge",
+        appUrl: "https://rigshi.ge",
         hashedToken: "abc123",
         type: "invite",
         now: NOW,
       }),
     ).toEqual({
-      link: "https://app.rigshi.ge/auth/confirm?token_hash=abc123&type=invite",
+      link: "https://rigshi.ge/auth/confirm?token_hash=abc123&type=invite",
       kind: "invite",
       expiresAt: "2026-12-10T10:00:00.000Z",
     });
@@ -22,14 +22,12 @@ describe("buildInviteLink", () => {
 
   it("URL-encodes the token and supports recovery links", () => {
     const l = buildInviteLink({
-      appUrl: "http://app.localhost:3000",
+      appUrl: "http://localhost:3000",
       hashedToken: "a+b/c=",
       type: "recovery",
       now: NOW,
     });
-    expect(l.link).toBe(
-      "http://app.localhost:3000/auth/confirm?token_hash=a%2Bb%2Fc%3D&type=recovery",
-    );
+    expect(l.link).toBe("http://localhost:3000/auth/confirm?token_hash=a%2Bb%2Fc%3D&type=recovery");
     expect(l.kind).toBe("recovery");
   });
 });

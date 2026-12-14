@@ -11,7 +11,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 /*
- * app.{root}/set-password: reached after /auth/confirm signed the owner in
+ * {root}/set-password: reached after /auth/confirm signed the owner in
  * (invite or reset link). Outside the (app) group so the shell isn't shown;
  * without a signed-in owner the link was not used (or the session ended) →
  * /login?error=link_invalid.

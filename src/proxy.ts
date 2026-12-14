@@ -1,28 +1,37 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
-import { classifyHost } from "@/lib/hosts";
+import { classifyHost, normalizeHost } from "@/lib/hosts";
 
 /**
  * Host-based routing. Every page request is rewritten to an internal route
  * tree, so internal paths (/s/…, /dashboard/…) are never reachable directly:
  *
  *   {shop host}/path   → /s/{host}/path   (shop resolved + 404 in the layout)
- *   app.{root}/path    → /dashboard/path
+ *   {root}/path        → /dashboard/path   (owner login + dashboard, D-42)
+ *   www.{root}/path    → 308 redirect to {root}/path
  *   admin.{root}/path  → /admin/path
- *   {root}/path        → /landing/path
  *
- * Shop and landing hosts: no database or auth access here (the proxy runs on
+ * Shop hosts: no database or auth access here (the proxy runs on
  * every request; the shop lookup happens once in the /s/[host] layout).
  *
- * App and admin hosts: the Supabase auth session is refreshed here
+ * Root (dashboard) and admin hosts: the Supabase auth session is refreshed here
  * (refreshSession below), because Server Components can't write cookies. This
  * is NOT the auth check: pages call requireOwner() and actions getOwner(),
  * which verify the user themselves.
  */
 export async function proxy(request: NextRequest) {
   const host = request.headers.get("host");
-  const target = classifyHost(host, process.env.ROOT_DOMAIN ?? "localhost");
+  const rootDomain = process.env.ROOT_DOMAIN ?? "localhost";
+  const target = classifyHost(host, rootDomain);
   const { pathname, search } = request.nextUrl;
+  if (target.kind === "www") {
+    // Production: absolute 308 to the root. In `next dev` request.url is always
+    // localhost:3000, so Next shortens the Location to a path and www.localhost
+    // redirects to itself; harmless, nobody uses www locally.
+    const { protocol, port } = request.nextUrl;
+    const origin = `${protocol}//${normalizeHost(rootDomain)}${port ? `:${port}` : ""}`;
+    return NextResponse.redirect(new URL(`${pathname}${search}`, origin), 308);
+  }
   const path = pathname === "/" ? "" : pathname;
 
   let internal: string;
@@ -32,9 +41,6 @@ export async function proxy(request: NextRequest) {
       break;
     case "admin":
       internal = `/admin${path}`;
-      break;
-    case "landing":
-      internal = `/landing${path}`;
       break;
     case "site":
       internal = `/s/${encodeURIComponent(host ?? "")}${path}`;

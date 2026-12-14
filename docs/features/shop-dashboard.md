@@ -14,7 +14,7 @@ and manage services, staff (with photos, services, working hours, time off) and 
   the super admin (Milestone 6, docs/features/super-admin.md), who sends them a one-time link
   (`/auth/confirm` → `/set-password`, D-29); locally also by the seed (`owner@demo.test` /
   `demo-owner-pass`).
-- **Where:** host `app.{ROOT_DOMAIN}` (locally `http://app.localhost:3000`), internal route tree
+- **Where:** host `{ROOT_DOMAIN}` (locally `http://localhost:3000`), internal route tree
   `/dashboard/…` (the proxy rewrites; see architecture.md). Login page: `/login`.
 - **One shop per owner in v1.** If a user owns several shops, the oldest membership is used; there
   is no shop switcher.
@@ -129,7 +129,7 @@ the `bookings_status_guard` trigger, Storage bucket `media`. See data-model.md.
   `shop_members` (role owner, oldest) → `shops` row → `OwnerShop` with `siteUrl`.
 - **`siteUrl`:** `https://{custom_domain}` if set; else `https://{slug}.{ROOT_DOMAIN}` in
   production; in development `http://{slug}.{ROOT_DOMAIN}` plus the port of the dashboard's own
-  Host header (`app.localhost:3000` → `:3000`). No extra env var.
+  Host header (`localhost:3000` → `:3000`). No extra env var.
 - **Loaders:** `userDb()` (RLS) + `.eq("shop_id", shop.id)` on every query. The calendar loads
   staff, services (names) and overlapping bookings in parallel, then working hours and overlapping
   time off for the shown staff only, and expands hours with `expandWorkingHours`.
@@ -174,7 +174,7 @@ conventions and the button/input classes come from the customer booking UI
 (`src/components/booking/ui.tsx`, re-exported by `src/components/dashboard/ui.tsx`). Every tap
 target is ≥ 44 px (`min-h-11`/`size-11`; primary buttons `min-h-12`). No UI dependency was added.
 
-### Routes (internal tree `src/app/dashboard/`, browser paths on `app.{root}`)
+### Routes (internal tree `src/app/dashboard/`, browser paths on `{root}`)
 
 | Browser path     | File                                              | Loader / action                                                                                                                           |
 | ---------------- | ------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
@@ -348,5 +348,5 @@ Change-password card (2026-12-07, 360×740, ka + en): empty submit → `currentM
 - No shop switcher for owners of several shops (oldest membership wins).
 - Orphaned Storage objects if the best-effort delete fails (security.md open items).
 - Manual bookings for a shop the super admin deactivated return `unknown` (no dedicated error).
-- Session cookies are not httpOnly (`@supabase/ssr` default); they are host-only on `app.` and
-  never sent to shop domains.
+- Session cookies are not httpOnly (`@supabase/ssr` default); they are host-only on the root domain
+  (`rigshi.ge`; host-only cookies are not sent to subdomains) and never sent to shop domains.

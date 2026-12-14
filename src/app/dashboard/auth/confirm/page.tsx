@@ -6,7 +6,7 @@ import { ConfirmLinkForm } from "@/components/dashboard/ConfirmLinkForm";
 import { readConfirmLink } from "@/server/dashboard/password";
 
 /*
- * app.{root}/auth/confirm?token_hash=…&type=invite|recovery (the proxy
+ * {root}/auth/confirm?token_hash=…&type=invite|recovery (the proxy
  * rewrites it to /dashboard/auth/confirm). One-time link made by the super
  * admin (D-29). This GET does NOT verify the token (D-32): chat-app link
  * previews and mail scanners fetch links, and would use it up. It only checks

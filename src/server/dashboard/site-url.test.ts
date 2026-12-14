@@ -6,7 +6,7 @@ describe("shopSiteUrl", () => {
     expect(
       shopSiteUrl(
         { slug: "madmen", customDomain: "madmen.ge", domainStatus: "verified" },
-        { rootDomain: "rigshi.ge", requestHost: "app.rigshi.ge", development: false },
+        { rootDomain: "rigshi.ge", requestHost: "rigshi.ge", development: false },
       ),
     ).toBe("https://madmen.ge");
   });
@@ -15,7 +15,7 @@ describe("shopSiteUrl", () => {
     expect(
       shopSiteUrl(
         { slug: "madmen", customDomain: null, domainStatus: null },
-        { rootDomain: "rigshi.ge", requestHost: "app.rigshi.ge:8443", development: false },
+        { rootDomain: "rigshi.ge", requestHost: "rigshi.ge:8443", development: false },
       ),
     ).toBe("https://madmen.rigshi.ge");
   });
@@ -24,13 +24,13 @@ describe("shopSiteUrl", () => {
     expect(
       shopSiteUrl(
         { slug: "demo", customDomain: null, domainStatus: null },
-        { rootDomain: "localhost", requestHost: "app.localhost:3000", development: true },
+        { rootDomain: "localhost", requestHost: "localhost:3000", development: true },
       ),
     ).toBe("http://demo.localhost:3000");
     expect(
       shopSiteUrl(
         { slug: "demo", customDomain: null, domainStatus: null },
-        { rootDomain: "localhost", requestHost: "app.localhost", development: true },
+        { rootDomain: "localhost", requestHost: "localhost", development: true },
       ),
     ).toBe("http://demo.localhost");
     expect(
@@ -45,7 +45,7 @@ describe("shopSiteUrl", () => {
     expect(
       shopSiteUrl(
         { slug: "demo", customDomain: null, domainStatus: null },
-        { rootDomain: "localhost", requestHost: "app.localhost:abc", development: true },
+        { rootDomain: "localhost", requestHost: "localhost:abc", development: true },
       ),
     ).toBe("http://demo.localhost");
   });
@@ -86,7 +86,7 @@ describe("shopSiteUrl with an explicit port (reminder job, no request)", () => {
         {
           rootDomain: "localhost",
           port: 4000,
-          requestHost: "app.localhost:3000",
+          requestHost: "localhost:3000",
           development: true,
         },
       ),
@@ -122,26 +122,26 @@ describe("shopSiteUrl and the domain status (only verified custom domains are us
 });
 
 describe("dashboardAppUrl", () => {
-  it("is https://app.{root} in production", () => {
+  it("is https://{root} in production", () => {
     expect(
       dashboardAppUrl({
         rootDomain: "rigshi.ge",
         development: false,
         requestHost: "admin.rigshi.ge:8443",
       }),
-    ).toBe("https://app.rigshi.ge");
+    ).toBe("https://rigshi.ge");
   });
 
-  it("is http://app.{root}:{port} in development (request port first, then the explicit port)", () => {
+  it("is http://{root}:{port} in development (request port first, then the explicit port)", () => {
     expect(
       dashboardAppUrl({
         rootDomain: "localhost",
         development: true,
         requestHost: "admin.localhost:3001",
       }),
-    ).toBe("http://app.localhost:3001");
+    ).toBe("http://localhost:3001");
     expect(dashboardAppUrl({ rootDomain: "localhost", development: true, port: 3000 })).toBe(
-      "http://app.localhost:3000",
+      "http://localhost:3000",
     );
     expect(
       dashboardAppUrl({
@@ -150,9 +150,9 @@ describe("dashboardAppUrl", () => {
         requestHost: "admin.localhost",
         port: 3000,
       }),
-    ).toBe("http://app.localhost:3000");
+    ).toBe("http://localhost:3000");
     expect(dashboardAppUrl({ rootDomain: "localhost", development: true })).toBe(
-      "http://app.localhost",
+      "http://localhost",
     );
   });
 });

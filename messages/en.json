@@ -111,10 +111,6 @@
     "error": "Something went wrong. Please try again.",
     "bookNew": "Make a new booking"
   },
-  "landing": {
-    "title": "Rigshi",
-    "tagline": "Online booking for barbershops and beauty salons."
-  },
   "dashboard": {
     "title": "Dashboard",
     "nav": {
