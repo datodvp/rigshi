@@ -239,8 +239,10 @@ export function DayTimeline({
                     className={`absolute inset-x-0.5 overflow-hidden rounded-md border-l-4 px-1 py-0.5 text-left text-xs leading-4 shadow-sm ${STATUS_STYLES[b.status]} ${b.status === "cancelled" ? "z-0" : "z-[1]"}`}
                     style={{ top: top(start) + 1, height: h - 2 }}
                   >
+                    {/* No start time on the block: its position on the grid shows it, and
+                        the name gets the space. Screen readers still hear the time. */}
                     <span className="block truncate font-semibold">
-                      <span className="tabular-nums">{f.instantTime(b.startAt)}</span>{" "}
+                      <span className="sr-only">{f.instantTime(b.startAt)} </span>
                       {b.customerName || t("walkIn")}
                     </span>
                     {h >= 32 && <span className="block truncate opacity-80">{b.serviceName}</span>}
