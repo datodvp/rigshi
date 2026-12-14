@@ -95,6 +95,10 @@ the first real shop. To add one (e.g. a Georgian bulk SMS service):
 
 ## 5. After going live
 
+- If a shop was filled with the fake barbershop team (`npm run fake-shop`, see
+  local-dummy-data.md), remove it first: `npm run fake-shop -- --shop <slug> --remove --env
+.env.vercel-production --yes`.
+
 - Book once on a shop page with a real phone, cancel with the SMS link, and check that a reminder
   arrives (bookings more than the reminder lead time ahead).
 - Check `https://rigshi.ge/api/health` answers 200 a few minutes after deployment.

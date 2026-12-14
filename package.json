@@ -17,6 +17,7 @@
     "db:reset": "supabase db reset",
     "db:types": "supabase gen types typescript --local > src/server/db/database.types.ts",
     "db:dummy": "docker exec -i supabase_db_rigshi psql -U postgres -v ON_ERROR_STOP=1 -q -f - < supabase/dummy-data.sql",
+    "fake-shop": "tsx scripts/fake-shop.ts",
     "test:race": "tsx scripts/race-test.ts"
   },
   "dependencies": {

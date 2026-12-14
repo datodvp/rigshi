@@ -106,11 +106,12 @@ Since D-42 the owner login and dashboard live on `rigshi.ge` itself (`www.` redi
 
 ## Open items / known gaps
 
-| Item                                                                                   | Where                                                                |
-| -------------------------------------------------------------------------------------- | -------------------------------------------------------------------- |
-| Real Georgian SMS provider: **the user's choice** (needs a paid service, so ask first) | `src/server/sms/`, `PRODUCTION_SMS_PROVIDERS` in `src/server/env.ts` |
-| Reminder sends are not retried and there are no delivery reports (at-most-once, D-26)  | with the real SMS provider (M7)                                      |
-| No Content-Security-Policy (D-37); no MFA recovery codes (D-34)                        | after pilot                                                          |
-| Password change doesn't sign out other devices                                         | `src/server/dashboard/password.ts`                                   |
-| `database.types.ts` generated but not wired into the Supabase clients                  | `src/server/db/`                                                     |
-| Backups / PITR plan                                                                    | before pilot                                                         |
+| Item                                                                                                         | Where                                                                |
+| ------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------- |
+| Real Georgian SMS provider: **the user's choice** (needs a paid service, so ask first)                       | `src/server/sms/`, `PRODUCTION_SMS_PROVIDERS` in `src/server/env.ts` |
+| Reminder sends are not retried and there are no delivery reports (at-most-once, D-26)                        | with the real SMS provider (M7)                                      |
+| No Content-Security-Policy (D-37); no MFA recovery codes (D-34)                                              | after pilot                                                          |
+| Password change doesn't sign out other devices                                                               | `src/server/dashboard/password.ts`                                   |
+| `database.types.ts` generated but not wired into the Supabase clients                                        | `src/server/db/`                                                     |
+| Fake barbershop team on production (if added with `npm run fake-shop`): remove with `--remove` before launch | docs/local-dummy-data.md                                             |
+| Backups / PITR plan                                                                                          | before pilot                                                         |

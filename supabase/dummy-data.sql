@@ -36,6 +36,13 @@ delete from public.customers where phone like '+9955990%';
 
 select setseed(0.42);
 
+-- Stable ids from a name, shaped as valid v4 UUIDs (version 4, RFC variant):
+-- the app validates ids with z.uuid(), which rejects a raw md5 cast.
+create function pg_temp.dummy_uuid(p_name text) returns uuid language sql immutable as $f$
+  select (substr(h, 1, 12) || '4' || substr(h, 14, 3) || '8' || substr(h, 18, 15))::uuid
+  from md5(p_name) h
+$f$;
+
 -- --- 2. Shops, owners, staff, services, hours -----------------------------------
 
 create temporary table dummy_staff (
@@ -81,7 +88,7 @@ declare
   i int; j int; k int;
 begin
   for i in 1 .. array_length(v_shops, 1) loop
-    v_shop_id := md5('dummy:shop:' || v_shops[i][1])::uuid;
+    v_shop_id := pg_temp.dummy_uuid('dummy:shop:' || v_shops[i][1]);
     insert into public.shops (id, name, slug, address, phone, status, custom_domain, custom_domain_status, settings)
     values (
       v_shop_id, v_shops[i][2], v_shops[i][1], v_shops[i][8],
@@ -97,7 +104,7 @@ begin
     );
 
     -- Owner login (same auth.users shape as supabase/seed.sql).
-    v_user_id := md5('dummy:owner:' || v_shops[i][1])::uuid;
+    v_user_id := pg_temp.dummy_uuid('dummy:owner:' || v_shops[i][1]);
     v_email := 'owner@' || v_shops[i][1] || '.dummy.test';
     insert into auth.users (
       instance_id, id, aud, role, email, encrypted_password, email_confirmed_at,
@@ -121,7 +128,7 @@ begin
       when 'barber' then v_barber_services when 'salon' then v_salon_services else v_kids_services end;
     for j in 1 .. array_length(v_services, 1) loop
       insert into public.services (id, shop_id, name, price_gel, duration_min, sort_order, active)
-      values (md5('dummy:service:' || v_shops[i][1] || ':' || j)::uuid, v_shop_id,
+      values (pg_temp.dummy_uuid('dummy:service:' || v_shops[i][1] || ':' || j), v_shop_id,
               v_services[j][1], v_services[j][2]::numeric, v_services[j][3]::int, j,
               -- the last service of the big salon is switched off
               not (v_shops[i][1] = 'mega-salon' and j = array_length(v_services, 1)));
@@ -131,7 +138,7 @@ begin
     v_count := v_shops[i][4]::int;
     v_names := case when v_shops[i][3] = 'salon' then v_stylists else v_barbers end;
     for j in 1 .. v_count loop
-      v_staff_id := md5('dummy:staff:' || v_shops[i][1] || ':' || j)::uuid;
+      v_staff_id := pg_temp.dummy_uuid('dummy:staff:' || v_shops[i][1] || ':' || j);
       insert into public.staff (id, shop_id, name, sort_order, active)
       values (v_staff_id, v_shop_id, v_names[1 + ((j - 1 + i) % array_length(v_names, 1))], j,
               -- one former barber at Gentlemen's Cut: inactive, but has past bookings
@@ -158,7 +165,7 @@ begin
 
       -- Every staff member does the first service; each other one with 70 %.
       for k in 1 .. array_length(v_services, 1) loop
-        v_service_id := md5('dummy:service:' || v_shops[i][1] || ':' || k)::uuid;
+        v_service_id := pg_temp.dummy_uuid('dummy:service:' || v_shops[i][1] || ':' || k);
         if k = 1 or random() < 0.7 then
           insert into public.staff_services (shop_id, staff_id, service_id) values (v_shop_id, v_staff_id, v_service_id);
         end if;

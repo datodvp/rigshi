@@ -1,4 +1,7 @@
-# Local dummy data
+# Local dummy data and the fake barbershop team
+
+Two tools: `npm run db:dummy` (lots of data, local only) and `npm run fake-shop` (one realistic
+team in one existing shop, also usable on production for a temporary demo; see the end).
 
 `supabase/dummy-data.sql` fills the **local** database with realistic test data, so every screen
 (customer booking sites, owner dashboards, the admin panel) has something to show. It never
@@ -48,5 +51,35 @@ gives the same data. To remove it without adding new data, run only section 1 of
 - Bookings are inserted directly, not through `create_booking()`: this is test data, and the
   exclusion constraint still prevents overlaps. Some dummy customers may have more upcoming online
   bookings than the customer cap allows; that only matters when you book online as one of them.
+- Ids are md5-derived but shaped as valid v4 UUIDs (`pg_temp.dummy_uuid`): the app validates
+  ids with `z.uuid()`, which rejects a raw `md5(…)::uuid` (staff toggles and edit links would fail).
 - Owner accounts are inserted into `auth.users` / `auth.identities` the same way as in
   `supabase/seed.sql` (token columns `''`, not null).
+
+## Fake barbershop team (`npm run fake-shop`), also for production
+
+`scripts/fake-shop.ts` fills **one existing shop** (create it and its owner in the admin panel
+first) with a realistic barbershop: 10 specialists (names that don't clash with the seed's
+გიორგი / ლუკა / ნიკა), 8 barber services, who does what (haircut for everyone, each other
+service with 70 %), five weekly working-hour patterns (some split shifts), a vacation next week
+and an afternoon off, and walk-in bookings from yesterday to 13 days ahead (~900; ones that
+already ended are marked done or no-show).
+
+```powershell
+npm.cmd run fake-shop -- --shop <slug>                                    # local (.env.local)
+npm.cmd run fake-shop -- --shop <slug> --env .env.vercel-production --yes # production
+npm.cmd run fake-shop -- --shop <slug> --remove --env .env.vercel-production --yes
+```
+
+- Needs `NEXT_PUBLIC_SUPABASE_URL` + `SUPABASE_SECRET_KEY` in the env file (service role).
+  Against anything but `localhost` / `127.0.0.1` it prints the target and refuses without
+  `--yes`.
+- Its rows have ids derived from `fake:<shop id>:…` (valid v4 UUIDs). A re-run replaces them;
+  `--remove` deletes only them plus every booking on the fake staff or services (also real ones
+  made meanwhile). The shop row, its owner and its own staff/services are never touched.
+- Bookings go through `create_booking()` (the only allowed write path) as `manual` walk-ins with a
+  name and **no phone**, so no reminder SMS can reach a real number. `create_booking` accepts
+  manual bookings from now − 1 day, so there is no longer history. Status changes to done /
+  no-show are plain updates (allowed by `bookings_status_guard`).
+- `--no-bookings` adds only the team, services and hours.
+- **Remove it before launch** (roadmap open item).
