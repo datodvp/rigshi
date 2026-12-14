@@ -64,7 +64,7 @@ Done. See features/reminders.md, D-25 … D-27, D-49:
   docs/features/super-admin.md. Security review done, findings fixed except admin MFA (deferred to
   Milestone 7; security.md "M6 review"). Verified: gates, race test, build, admin login and
   overview in the browser.
-- Open: a live test of the Vercel API with a real token (needs the first deployment), production
+- Live Vercel API test passed 2026-12-15 (`rigshi.com`, D-50). Open: production
   Supabase auth settings (security.md).
 
 ### Milestone 7: pilot polish
@@ -91,7 +91,7 @@ Security review done; all findings fixed (security.md "M7 review"), including Go
 admin login → /mfa in the browser, cancel 404, health 200, headers.
 
 Still open before the pilot: production setup (deployment.md: auth settings
-(TOTP done 2026-12-15; password length 12+, optional captcha), Vault secrets, uptime monitor, backups / PITR decision), a live Vercel domain test.
+(TOTP done 2026-12-15; password length 12+, optional captcha), Vault secrets, uptime monitor, backups / PITR decision). The live Vercel domain test passed on 2026-12-15 (`rigshi.com`, D-50).
 
 ### Rename to Rigshi (2026-12-14)
 
@@ -114,7 +114,6 @@ Since D-42 the owner login and dashboard live on `rigshi.ge` itself (`www.` redi
 | `database.types.ts` generated but not wired into the Supabase clients                                        | `src/server/db/`                                     |
 | **Production is IP-locked** (Vercel Firewall rule "Only owner IP"): delete the rule at launch                | docs/deployment.md "Before launch"                   |
 | Fake barbershop team is on production shop `madmen` (added 2026-12-14): remove with `--remove` before launch | docs/local-dummy-data.md                             |
-| Custom domains: Vercel token set (2026-12-15); first live domain test pending (D-50)                         | docs/deployment.md "Before launch"                   |
 | Backups / PITR plan                                                                                          | before pilot                                         |
 
 ## Ideas and proposals (discussed, not decided)

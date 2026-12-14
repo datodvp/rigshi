@@ -598,7 +598,8 @@ unenroll verified at `aal2` → ok. The UI flow (`/mfa` page) is the UI agent's 
 - One shop per owner (v1). Owners who forgot their password ask the admin for a reset link;
   signed-in owners can change it on `/settings` (Milestone 7, docs/features/shop-dashboard.md).
 - A broken domain is noticed within about 24 h by the background re-check (3 per 5-minute tick).
-- Vercel endpoints are implemented from the documented API without a live test; test with a real
-  token on a staging project before production (`VERCEL_TOKEN`, `VERCEL_PROJECT_ID`).
+- Vercel endpoints: add + verify tested live on 2026-12-15 (`rigshi.com` on shop `madmen`, Vercel
+  nameservers; deployment.md). The A/CNAME path (domain on a third-party DNS) and remove are not
+  tested live yet.
 - An orphaned provider domain remains if the DB update fails after `provider.add` (logged).
 - Production: `minimum_password_length` 12+ in Supabase and raise `PASSWORD_MIN_LENGTH` to match.
