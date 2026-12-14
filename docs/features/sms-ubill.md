@@ -11,8 +11,9 @@
   - `UBILL_API_KEY`: the company API key from the uBill account (company settings → API). Secret.
   - `UBILL_BRAND_ID`: the numeric id of the approved sender name (the name the customer sees
     instead of a number, e.g. "Rigshi"). Ids, not names, are what the API takes.
-- One HTTP request per SMS. The text is sent as is: login codes are Georgian (kept to one 70-char
-  Unicode SMS by `otpSmsText`), reminders are Latin GSM-7 (one 160-char SMS, D-27).
+- One HTTP request per SMS. The text is sent as is. Every SMS is English GSM-7 with names transliterated
+  (D-49): `Madmen: your code is 1234` (`otpSmsText`) and
+  `Madmen: reminder - 16 Dec 15:30, tmis shechra` (`reminderSmsText`, no link). Each is one SMS.
 - Login codes are sent with `otp: true`, so uBill applies its own per-number protection on top of
   ours (`otpSendRules`).
 - Failure handling is the callers', unchanged: a failed login code returns `sms_failed` to the

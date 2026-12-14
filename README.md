@@ -139,7 +139,7 @@ cookie, so classic dynamic rendering is simpler.
       180-day device sessions (per shop), confirmation, cancel link `/c/{token}`, SMS cost and abuse limits
 - [x] 4. Shop dashboard: owner login, day/list/week calendar per staff, manual bookings, booking
       actions, services, staff, working hours, time off, settings with logo upload
-- [x] 5. Reminders: one Latin GSM-7 reminder SMS per booking with the cancel link (pg_cron → pg_net →
+- [x] 5. Reminders: one English GSM-7 reminder SMS per booking, no link (pg_cron → pg_net →
       `/api/cron/reminders`, at-most-once, daily caps), nightly cleanup of OTP codes, rate limits and sessions
 - [x] 6. Super admin and domains: admin login, shops overview, create shop + owner invite links (no
       email), status, owner access links, custom domains through the Vercel API (local simulation in

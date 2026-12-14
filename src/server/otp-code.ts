@@ -1,7 +1,8 @@
 import "server-only";
 import { createHmac, randomInt } from "node:crypto";
+import { smsName } from "@/core/reminders/text";
 
-/** One UCS-2 SMS segment (Georgian script forces UCS-2). */
+/** Well inside one GSM-7 SMS (160): the code SMS is short on purpose. */
 export const OTP_SMS_MAX_CHARS = 70;
 
 const CODE_RE = /^[0-9]{4}$/;
@@ -20,17 +21,16 @@ export function hashOtpCode(secret: string, phone: string, code: string): string
   return createHmac("sha256", secret).update(`${phone}:${code}`).digest("hex");
 }
 
-/** `${shopName}: თქვენი კოდია ${code}`, shop name trimmed to keep one segment. */
+/**
+ * The login code SMS, English only (D-49): "<Shop>: your code is 1234".
+ * The shop name is written in Latin letters (smsName) so the SMS stays GSM-7,
+ * and cut so the whole text stays within OTP_SMS_MAX_CHARS.
+ */
 export function otpSmsText(shopName: string, code: string): string {
-  const body = `თქვენი კოდია ${code}`;
-  const name = shopName.trim();
-  if (!name) return body;
+  const body = `your code is ${code}`;
+  const name = smsName(shopName);
+  if (!name) return `Your code is ${code}`;
   const room = OTP_SMS_MAX_CHARS - body.length - 2; // ": "
-  let cut = "";
-  for (const ch of name) {
-    if (cut.length + ch.length > room) break;
-    cut += ch;
-  }
-  cut = cut.trim();
-  return cut ? `${cut}: ${body}` : body;
+  const short = name.slice(0, room).trim();
+  return short ? `${short}: ${body}` : `Your code is ${code}`;
 }

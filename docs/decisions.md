@@ -227,6 +227,8 @@ LOCKED`) **before** the app sends. A failed send is logged by the app and not re
   recognizable to Georgian readers (Latin Georgian is common in SMS).
 - **Trade-off:** Less readable than Georgian script; long names get cut. Some homographs
   (კ/ქ both k). No per-language text.
+- **Superseded in part by D-49 (2026-12-15):** the fixed words are now English and the cancel
+  link is gone; the transliteration of names stays.
 
 ### D-28 Reminder caps: platform block releases rows, shop block burns them (M5 security review)
 
@@ -547,3 +549,23 @@ LOCKED`) **before** the app sends. A failed send is logged by the app and not re
   big packs, until volume is in the tens of thousands a month.
 - **Consequence:** No delivery reports or balance alert yet (features/sms-ubill.md "Known gaps").
   Production stays on `console` until the owner creates the account, sender name and key.
+
+### D-49 Every SMS in English; no cancel link in the reminder (2026-12-15)
+
+- **Context:** The first real uBill SMS (2026-12-14) was the Georgian code text. The user looked
+  at all SMS texts: the reminder needed the ~75-character cancel link, and a Georgian-script
+  text costs UCS-2 (70 characters per SMS). Sending each customer's SMS in their page language
+  was built and then dropped by the user as too much for a small change (it needed a new
+  `bookings.locale` column and a `create_booking` parameter).
+- **Decision (the user chose this):** All SMS are English GSM-7, with shop and service names
+  transliterated (`smsName`):
+  - code: `Madmen: your code is 1234` (`src/server/otp-code.ts#otpSmsText`; blank name →
+    `Your code is 1234`);
+  - reminder: `Madmen: reminder - 16 Dec 15:30, tmis shechra`
+    (`src/core/reminders/text.ts#reminderSmsText`), **without the cancel link**.
+    Online cancelling stays: the confirmation screen's cancel button and the `/c/{token}` page are
+    unchanged. Because the job no longer builds links, the reminder job's ROOT_DOMAIN check
+    (`ReminderMisconfiguredError`, route 500 `misconfigured`) was removed.
+- **Consequence:** Each SMS is one cheap GSM-7 SMS. A customer who wants to cancel from the
+  reminder has to call the shop or use the link they saw on the confirmation screen. Georgian
+  customers read English fixed words (short and common: "code", "reminder").

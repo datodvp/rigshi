@@ -49,23 +49,23 @@ describe("hashOtpCode", () => {
 });
 
 describe("otpSmsText", () => {
-  it("puts the shop name in front of the Georgian text", () => {
-    expect(otpSmsText("Demo Barbershop", "0420")).toBe("Demo Barbershop: თქვენი კოდია 0420");
+  it("writes the code in English with the shop name in front", () => {
+    expect(otpSmsText("Madmen", "0420")).toBe("Madmen: your code is 0420");
   });
 
-  it("fits one UCS-2 SMS segment even with a long shop name", () => {
+  it("writes a Georgian shop name in Latin letters (plain GSM-7)", () => {
+    expect(otpSmsText("მადმენი", "0420")).toBe("madmeni: your code is 0420");
+  });
+
+  it("stays short with a long shop name and drops emoji and link characters", () => {
     const text = otpSmsText("ძალიან გრძელი სახელი ".repeat(10), "1234");
     expect(text.length).toBeLessThanOrEqual(OTP_SMS_MAX_CHARS);
-    expect(text.endsWith(": თქვენი კოდია 1234")).toBe(true);
-  });
-
-  it("does not split a surrogate pair when truncating", () => {
-    const text = otpSmsText("✂️💈".repeat(40), "1234");
-    expect(text.length).toBeLessThanOrEqual(OTP_SMS_MAX_CHARS);
-    expect(text).not.toMatch(/[\uD800-\uDBFF](?![\uDC00-\uDFFF])/);
+    expect(text).toMatch(/^[a-z ]+: your code is 1234$/);
+    expect(otpSmsText("evil.ge 💈", "1234")).toBe("evil ge: your code is 1234");
   });
 
   it("falls back to just the text when the name is blank", () => {
-    expect(otpSmsText("   ", "1234")).toBe("თქვენი კოდია 1234");
+    expect(otpSmsText("   ", "1234")).toBe("Your code is 1234");
+    expect(otpSmsText("✂️💈", "1234")).toBe("Your code is 1234");
   });
 });

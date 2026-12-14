@@ -5,7 +5,6 @@ import {
   REMINDER_SEND_CONCURRENCY,
   REMINDER_SEND_TIMEOUT_MS,
   REMINDER_TIME_BUDGET_MS,
-  ReminderMisconfiguredError,
   ReminderSmsUnavailableError,
   runReminderJob,
   type ReminderJobDeps,
@@ -30,7 +29,6 @@ function row(over: Record<string, unknown> = {}) {
     service_name: "თმის შეჭრა",
     staff_name: "გიორგი",
     customer_phone: "+995555123456",
-    cancel_token: n.padStart(48, "0").replace(/0/g, "c"),
     ...over,
   };
 }
@@ -50,10 +48,8 @@ function harness(
     blocked?: (rule: RateLimitRule) => boolean;
     sendFails?: (to: string) => boolean;
     smsUnavailable?: boolean;
-    development?: boolean;
     elapsed?: () => number;
     sendHangs?: (to: string) => boolean;
-    rootDomain?: string;
   } = {},
 ): Harness {
   const h: Harness = { sent: [], claims: [], hits: [], errors: [], releases: [], deps: undefined! };
@@ -80,11 +76,6 @@ function harness(
     release: async (ids, shopIds) => {
       h.releases.push({ ids, shopIds });
     },
-    site: {
-      rootDomain: opts.rootDomain ?? "rigshi.ge",
-      development: opts.development ?? false,
-      port: 3000,
-    },
     sendTimeoutMs: 20,
     elapsedMs: opts.elapsed ?? (() => 0),
     log: {
@@ -98,7 +89,7 @@ function harness(
 afterEach(() => vi.restoreAllMocks());
 
 describe("runReminderJob", () => {
-  it("sends one Latin GSM-7 SMS per claimed booking with the shop's cancel link", async () => {
+  it("sends one SMS per claimed booking in English, without a link", async () => {
     const a = row();
     const b = row({
       shop_id: SHOP_B,
@@ -121,23 +112,15 @@ describe("runReminderJob", () => {
     expect(h.sent).toEqual([
       {
         to: "+995555123456",
-        text: `Demo Barbershop: shekhseneba - 8 dek 15:30, tmis shechra. Gaukmeba: https://demo.rigshi.ge/c/${a.cancel_token}`,
+        text: "Demo Barbershop: reminder - 8 Dec 15:30, tmis shechra",
       },
       {
         to: "+995599000111",
-        text: `madmeni: shekhseneba - 8 dek 15:30, tmis shechra. Gaukmeba: https://madmen.ge/c/${b.cancel_token}`,
+        text: "madmeni: reminder - 8 Dec 15:30, tmis shechra",
       },
     ]);
     // Fewer rows than the batch size means the queue is empty: no second claim.
     expect(h.claims).toEqual([REMINDER_BATCH_SIZE]);
-  });
-
-  it("uses http://{slug}.{root}:{APP_PORT} in development", async () => {
-    const a = row();
-    const h = harness([[a]], { development: true });
-    h.deps.site = { rootDomain: "localhost", development: true, port: 3000 };
-    await runReminderJob(NOW, h.deps);
-    expect(h.sent[0].text).toContain(`http://demo.localhost:3000/c/${a.cancel_token}`);
   });
 
   it("does not claim anything when no SMS provider is available (nothing is burned)", async () => {
@@ -193,16 +176,16 @@ describe("runReminderJob", () => {
   });
 
   it("skips only the shop over its daily cap and names it in the alert", async () => {
-    const h = harness([[row(), row({ shop_id: SHOP_B, shop_slug: "b" })]], {
+    const h = harness([[row(), row({ shop_id: SHOP_B, shop_name: "Shop B" })]], {
       blocked: (rule) => rule.key === `sms:reminder:shop:${SHOP_A}:1d`,
     });
     const result = await runReminderJob(NOW, h.deps);
     expect(result).toMatchObject({ claimed: 2, sent: 1, skippedCap: 1 });
-    expect(h.sent[0].text).toContain("https://b.rigshi.ge/c/");
+    expect(h.sent[0].text.startsWith("Shop B: ")).toBe(true);
     expect(h.errors.some((e) => e.startsWith("ALERT:") && e.includes(SHOP_A))).toBe(true);
   });
 
-  it("counts a provider error as failed, never retries, and never logs the token or full phone", async () => {
+  it("counts a provider error as failed, never retries, and never logs the full phone", async () => {
     const bad = row({ customer_phone: "+995577998877" });
     const good = row();
     const h = harness([[bad, good]], { sendFails: (to) => to === "+995577998877" });
@@ -213,12 +196,11 @@ describe("runReminderJob", () => {
     expect(log).toContain(bad.booking_id);
     expect(log).toContain("+995 577 •• •• 77");
     expect(log).not.toContain("577998877");
-    expect(log).not.toContain(bad.cancel_token);
   });
 
   it("counts malformed rows as failed and continues", async () => {
     const good = row();
-    const h = harness([[{ booking_id: "x", cancel_token: "y" }, row({ start_at: "nope" }), good]]);
+    const h = harness([[{ booking_id: "x" }, row({ start_at: "nope" }), good]]);
     const result = await runReminderJob(NOW, h.deps);
     expect(result).toMatchObject({ claimed: 3, sent: 1, failed: 2 });
   });
@@ -236,16 +218,6 @@ describe("runReminderJob", () => {
     const result = await runReminderJob(NOW, h.deps);
     expect(result).toMatchObject({ claimed: 2, sent: 1, failed: 1 });
     expect(h.errors.some((e) => e.includes("timed out"))).toBe(true);
-  });
-
-  it("refuses to run in production with a localhost or dotless ROOT_DOMAIN (nothing claimed)", async () => {
-    for (const rootDomain of ["localhost", "rigshi", ""]) {
-      const h = harness([[row()]], { rootDomain });
-      await expect(runReminderJob(NOW, h.deps)).rejects.toBeInstanceOf(ReminderMisconfiguredError);
-      expect(h.claims).toEqual([]);
-    }
-    const dev = harness([[row()]], { rootDomain: "localhost", development: true });
-    await expect(runReminderJob(NOW, dev.deps)).resolves.toMatchObject({ sent: 1 });
   });
 
   it("keeps the worst-case run inside maxDuration 60 s", () => {

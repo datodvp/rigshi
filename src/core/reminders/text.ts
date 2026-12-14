@@ -1,10 +1,11 @@
 /**
- * Reminder SMS text (pure).
+ * Reminder SMS text (pure). English only, without a cancel link (D-49).
  *
  * Every reminder must be exactly one SMS: GSM-7 encoding (160 characters per
  * SMS). A single Georgian letter would switch the whole message to UCS-2
- * (70 characters per SMS, so 2–3 SMS), which is why Georgian shop and service
- * names are transliterated to Latin (decision D-25, docs/features/reminders.md).
+ * (70 characters per SMS), which is why Georgian shop and service names are
+ * transliterated to Latin (D-25). Customers cancel from the booking
+ * confirmation screen or by calling the shop.
  */
 import { localDateOf, localMinutesOf, minutesToTime } from "../availability/time";
 
@@ -164,21 +165,7 @@ export function smsName(s: string): string {
     .trim();
 }
 
-/** Latin Georgian month abbreviations (იანვარი … დეკემბერი). */
-const MONTHS = [
-  "ian",
-  "feb",
-  "mar",
-  "apr",
-  "mai",
-  "ivn",
-  "ivl",
-  "agv",
-  "sek",
-  "okt",
-  "noe",
-  "dek",
-] as const;
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
 const MIN_SERVICE = 6;
 const MIN_SHOP = 6;
@@ -195,34 +182,24 @@ export interface ReminderSmsInput {
   shopName: string;
   startAt: Date;
   serviceName: string;
-  /** Full cancel link, e.g. https://demo.rigshi.ge/c/<48 hex>. Never shortened. */
-  cancelUrl: string;
 }
 
 /**
- * The reminder SMS, e.g.
- * "Demo Barbershop: shekhseneba - 8 dek 15:30, tmis shechra. Gaukmeba: https://demo.rigshi.ge/c/…"
- * (shekhseneba = reminder, gaukmeba = cancel). Date and time are local in `tz`.
+ * The reminder SMS, e.g. "Madmen: reminder - 16 Dec 15:30, tmis shechra".
+ * Date and time are local in `tz`; always one GSM-7 SMS (≤ 160).
  *
- * Names go through smsName (no punctuation that could form a link).
- * At most 160 GSM-7 characters. The cancel URL is never cut; to fit, the
- * service name is shortened (down to 6 chars), then the shop name (down to
- * 6), then the service is dropped (shop shortened again if needed), then the
- * shop name is dropped. Only a cancel URL longer than ~120 characters can
- * still exceed 160 (then the SMS is sent as two parts rather than broken).
+ * To fit, the service name is shortened (down to 6 chars), then the shop name
+ * (down to 6), then the service is dropped (shop shortened again if needed),
+ * then the shop name is dropped. Without names the text always fits.
  */
 export function reminderSmsText(input: ReminderSmsInput, tz: string): string {
   const date = localDateOf(input.startAt, tz); // "YYYY-MM-DD"
   const day = Number(date.slice(8, 10));
   const month = MONTHS[Number(date.slice(5, 7)) - 1];
   const when = `${day} ${month} ${minutesToTime(localMinutesOf(input.startAt, tz))}`;
-  const url = input.cancelUrl;
 
   const compose = (shop: string, service: string) =>
-    (shop ? `${shop}: shekhseneba` : "Shekhseneba") +
-    ` - ${when}` +
-    (service ? `, ${service}` : "") +
-    `. Gaukmeba: ${url}`;
+    (shop ? `${shop}: reminder` : "Reminder") + ` - ${when}` + (service ? `, ${service}` : "");
   const overflow = (text: string) => text.length - REMINDER_SMS_MAX;
 
   const shop = smsName(input.shopName);
@@ -248,6 +225,6 @@ export function reminderSmsText(input: ReminderSmsInput, tz: string): string {
   const shopLen = shop.length - overflow(noService);
   if (shop && shopLen >= MIN_SHOP) return compose(cut(shop, shopLen), "");
 
-  // 4. Drop the shop too. The URL is never cut, even if this is still too long.
+  // 4. Drop the shop too; this always fits.
   return compose("", "");
 }

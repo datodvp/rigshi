@@ -39,15 +39,14 @@ set the production Auth settings (password length 12+, captcha); see security.md
 
 ### Milestone 5: reminders
 
-Done. See features/reminders.md, D-25 … D-27:
+Done. See features/reminders.md, D-25 … D-27, D-49:
 
 - pg_cron `rigshi-reminders` (every 5 min) → `trigger_reminder_job()` → pg_net POST
   `/api/cron/reminders` (bearer `CRON_SECRET` = Vault `reminder_job_secret`) →
   `runReminderJob` → `claim_due_reminders()` (stamps `reminder_sent_at` first: at-most-once) →
-  one Latin GSM-7 SMS (≤ 160 chars) with the cancel link via `SmsProvider`.
+  one English GSM-7 SMS (≤ 160 chars, no link since D-49) via `SmsProvider`.
 - Caps: 5000 reminders/day platform (block → run stops, rows released for the next tick), 500/day
-  per shop (block → that reminder is lost), 500 per run. Nothing is claimed without an SMS provider
-  or with a broken production `ROOT_DOMAIN`. Owner-supplied names are stripped of link characters
+  per shop (block → that reminder is lost), 500 per run. Nothing is claimed without an SMS provider. Owner-supplied names are stripped of link characters
   (`smsName`).
 - Cleanup: pg_cron `rigshi-cleanup` (03:00 UTC) runs `cleanup_expired()` (OTP codes, rate-limit
   windows, expired device sessions).

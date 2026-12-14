@@ -116,9 +116,8 @@ Zod-validated on first use: `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PU
 `SUPABASE_SECRET_KEY`, `ROOT_DOMAIN`, `OTP_SECRET` (at least 32 chars), and optional
 `SMS_PROVIDER` (`console` | `ubill`; `ubill` also needs `UBILL_API_KEY` and `UBILL_BRAND_ID`, features/sms-ubill.md), `CRON_SECRET` (bearer of `/api/cron/reminders`; the schema accepts any string so a typo can't
 break the site, and the route answers 503 when it is unset, shorter than 32 chars, or the local value
-in production) and `APP_PORT` (development only, default 3000, garbage → 3000: port used in shop
-links built without a request, i.e. reminder cancel links, and the fallback port of the dashboard URL in
-invite links), plus `VERCEL_TOKEN`, `VERCEL_PROJECT_ID`, `VERCEL_TEAM_ID` (custom domains; blank =
+in production) and `APP_PORT` (development only, default 3000, garbage → 3000: the fallback port of the
+dashboard URL in invite links), plus `VERCEL_TOKEN`, `VERCEL_PROJECT_ID`, `VERCEL_TEAM_ID` (custom domains; blank =
 unset; without token + project the domain actions answer `provider_unavailable` in production and
 use the local simulation in development, `src/server/domains/index.ts`) and `PLATFORM_DOMAINS`
 (comma-separated extra domains no shop may use as a custom domain; garbage → empty list). Rule: optional feature variables must

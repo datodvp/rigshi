@@ -160,12 +160,10 @@ Proven by `npm run test:race`. Details are in data-model.md.
   custom-domain hostname CHECK (no IPs, no `www.`, no paths/ports, lowercase), and status null
   iff no domain. The DB doesn't know `ROOT_DOMAIN`; refusing rigshi.ge and its subdomains,
   `localhost` etc. is a TS check in `setCustomDomainAction`.
-- **Custom domains in SMS links:** `claim_due_reminders()` returns `shop_custom_domain` only when
+- **Custom domains in links:** `claim_due_reminders()` returns `shop_custom_domain` only when
   `custom_domain_status = 'verified'` **and** `custom_domain_checked_at > now() - 3 days`
-  (`20261209000002_admin_hardening.sql`; verified-only since `20261209000001_admin.sql`), so
-  reminder cancel links use the slug URL until the hosting provider reports the domain verified,
-  and again as soon as a verified domain stops being re-checked (the app re-checks verified
-  domains daily). The public host itself resolves to the shop as soon as it is stored.
+  (`20261209000002_admin_hardening.sql`). Since D-49 the reminder SMS has no link, so the job
+  ignores it; the rule stays in SQL in case a link returns. The public host itself resolves to the shop as soon as it is stored.
 - **Owner invites and password resets (D-29):** no email is sent. The server calls GoTrue
   `auth.admin.generateLink({ type: "invite" | "recovery" })` and builds
   `{app url}/auth/confirm?token_hash=…&type=…` from the returned `hashed_token`; the admin copies
@@ -264,8 +262,8 @@ links must be the production `https://rigshi.ge`.
   (required since Milestone 7). `VERCEL_TOKEN` has team-wide power over Vercel (domains, deployments, env):
   treat it like `SUPABASE_SECRET_KEY` (server env only, never logged, rotate if leaked).
 - **Verified-domain rule for links:** `shopSiteUrl()` (`src/server/dashboard/site-url.ts`) uses a
-  custom domain only when `custom_domain_status = 'verified'`; the dashboard's "open site", the
-  admin's shop list and (via `claim_due_reminders`) the reminder cancel links follow it; the SQL
+  custom domain only when `custom_domain_status = 'verified'`; the dashboard's "open site" and the
+  admin's shop list follow it (the reminder SMS has no link since D-49); the SQL
   side additionally requires `custom_domain_checked_at` within the last 3 days.
   `resolveShopByHost` still serves the custom host regardless of status.
 - **Stale-domain re-check (finding 3):** every reminder cron tick, after the reminders,
@@ -417,16 +415,15 @@ LOCKED` before the app sends; concurrent or repeated calls (overlapping cron run
   - A caller holding the secret can at worst trigger the job early: rows are only claimed when
     due, and the caps still apply.
 - **Refuse before claiming:** `runReminderJob` checks the config before it calls
-  `claim_due_reminders`, so a broken deploy burns no reminders. In production, a `ROOT_DOMAIN`
-  of `localhost` or one without a dot → 500 `misconfigured` (`ReminderMisconfiguredError`,
-  `ALERT:`). No SMS provider → 500 `sms_unavailable`. A custom domain goes into cancel links
-  only once verified: `claim_due_reminders()` returns it only when `custom_domain_status =
-'verified'` and it was checked within 3 days (Milestone 6, see Super admin).
+  `claim_due_reminders`, so a broken deploy burns no reminders: no SMS provider → 500
+  `sms_unavailable`. (The ROOT_DOMAIN check, 500 `misconfigured`, existed only for the cancel
+  link and was removed with it, D-49.)
 - **Owner-controlled text:** shop and service names go through `smsName()`
   (`src/core/reminders/text.ts`): transliteration and GSM-7, then only letters, digits, space and
   `& ' -` are kept, and `. / : @ _` and everything else become spaces. A name like
-  `Gaukmeba: evil.ge/c/x` therefore can't put a second link or a fake cancel URL into a
-  platform-sent SMS. The real cancel URL is built by the server and is never altered.
+  `Gaukmeba: evil.ge/c/x` therefore can't put a link or a fake cancel URL into a
+  platform-sent SMS. The SMS texts themselves contain no link (D-49). The code SMS uses
+  `smsName()` for the shop name too.
 - **Reminder caps** (`reminderSmsRules`, separate buckets from OTP, global first):
   - **Platform** `sms:reminder:global:1d` 5000/day. When it blocks, the run **stops**. Every
     claimed but unsent row of this run is **released** (`reminder_sent_at = null`, filtered by

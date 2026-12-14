@@ -65,11 +65,11 @@ What the admin can do:
      verified ownership and DNS points to it.
    - _Automatic re-check_: every reminder cron tick re-checks up to 3 verified / misconfigured
      domains not checked for 24 h (`refreshStaleDomains`); a verified domain that broke becomes
-     `misconfigured` (`ALERT:` log). SMS cancel links use a custom domain only if it was checked
-     within 3 days (SQL `claim_due_reminders`).
+     `misconfigured` (`ALERT:` log). (`claim_due_reminders` still returns a custom domain only if
+     it was checked within 3 days, but the reminder SMS has no link since D-49.)
    - _Remove_: removes both names from the provider and clears all four columns.
    - Until **verified**, links use the slug URL (`https://{slug}.rigshi.ge`): the "open booking
-     site" links and the reminder SMS cancel links. The custom host itself already serves the shop
+     site" links. The custom host itself already serves the shop
      as soon as it is stored (its DNS must point to us for a request to arrive at all).
 
 Status meaning (`DomainStatus`): `pending` = setup not finished (DNS not set or not propagated,

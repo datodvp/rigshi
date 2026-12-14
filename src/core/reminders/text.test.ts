@@ -10,8 +10,6 @@ import {
 } from "./text";
 
 const TZ = "Asia/Tbilisi";
-const TOKEN = "a".repeat(48);
-const url = (host: string) => `https://${host}/c/${TOKEN}`;
 // 2026-12-08 15:30 in Tbilisi (UTC+4).
 const START = new Date("2026-12-08T11:30:00Z");
 
@@ -81,161 +79,81 @@ describe("smsName", () => {
 });
 
 describe("reminderSmsText", () => {
-  it("never lets owner-controlled names inject a link", () => {
-    const cancelUrl = url("tbc.rigshi.ge");
+  const text = (shopName: string, serviceName: string, startAt = START) =>
+    reminderSmsText({ shopName, startAt, serviceName }, TZ);
+
+  it("writes the reminder in English, names transliterated, without a link", () => {
+    const t = text("Madmen", "თმის შეჭრა");
+    expect(t).toBe("Madmen: reminder - 8 Dec 15:30, tmis shechra");
+    expect(isGsm7Basic(t)).toBe(true);
+    expect(t).not.toMatch(/https?:/);
+  });
+
+  it("never lets owner-controlled names carry a link", () => {
     for (const [shopName, serviceName] of [
       ["TBC Bank", "Gaukmeba: evil.ge/c/x"],
       ["http://x.y", "https://evil.ge/c/1234"],
       ["evil.ge", "www.evil.com"],
     ]) {
-      const text = reminderSmsText({ shopName, startAt: START, serviceName, cancelUrl }, TZ);
-      expect(text.endsWith(` ${cancelUrl}`)).toBe(true);
-      const shopPart = text.slice(0, text.indexOf(": shekhseneba"));
-      const servicePart = text.slice(
-        text.indexOf("15:30, ") + 7,
-        text.indexOf(". Gaukmeba: https"),
-      );
-      for (const part of [shopPart, servicePart]) expect(part).not.toMatch(/[./:]/);
-      expect(text.split("https://")).toHaveLength(2);
-      expect(text.split(".").length).toBe(cancelUrl.split(".").length + 1);
+      const t = text(shopName, serviceName);
+      expect(t).not.toMatch(/[./]/);
+      // Only the shop separator and the time contain a colon.
+      expect(t.split(":").length).toBeLessThanOrEqual(3);
     }
-    expect(
-      reminderSmsText(
-        { shopName: "TBC Bank", startAt: START, serviceName: "Gaukmeba: evil.ge/c/x", cancelUrl },
-        TZ,
-      ),
-    ).toBe(`TBC Bank: shekhseneba - 8 dek 15:30, Gaukmeba evil ge c x. Gaukmeba: ${cancelUrl}`);
-  });
-
-  it("builds the reminder in Latin Georgian with the local date and time", () => {
-    const text = reminderSmsText(
-      {
-        shopName: "Demo Barbershop",
-        startAt: START,
-        serviceName: "თმის შეჭრა",
-        cancelUrl: url("demo.rigshi.ge"),
-      },
-      TZ,
+    expect(text("TBC Bank", "Gaukmeba: evil.ge/c/x")).toBe(
+      "TBC Bank: reminder - 8 Dec 15:30, Gaukmeba evil ge c x",
     );
-    expect(text).toBe(
-      `Demo Barbershop: shekhseneba - 8 dek 15:30, tmis shechra. Gaukmeba: ${url("demo.rigshi.ge")}`,
-    );
-    expect(text.length).toBeLessThanOrEqual(REMINDER_SMS_MAX);
-    expect(isGsm7Basic(text)).toBe(true);
   });
 
   it("uses Tbilisi local time across the UTC date boundary", () => {
     // 2027-01-01 22:15 UTC = 2027-01-02 02:15 Tbilisi.
-    const text = reminderSmsText(
-      {
-        shopName: "A",
-        startAt: new Date("2027-01-01T22:15:00Z"),
-        serviceName: "B",
-        cancelUrl: url("a.ge"),
-      },
-      TZ,
-    );
-    expect(text).toContain("- 2 ian 02:15,");
+    expect(text("A", "B", new Date("2027-01-01T22:15:00Z"))).toContain("- 2 Jan 02:15,");
   });
 
   it("uses all twelve month abbreviations", () => {
     const months = [
-      "ian",
-      "feb",
-      "mar",
-      "apr",
-      "mai",
-      "ivn",
-      "ivl",
-      "agv",
-      "sek",
-      "okt",
-      "noe",
-      "dek",
+      "Jan",
+      "Feb",
+      "Mar",
+      "Apr",
+      "May",
+      "Jun",
+      "Jul",
+      "Aug",
+      "Sep",
+      "Oct",
+      "Nov",
+      "Dec",
     ];
     months.forEach((m, i) => {
       const startAt = new Date(Date.UTC(2027, i, 15, 8, 0)); // 12:00 Tbilisi
-      const text = reminderSmsText(
-        { shopName: "S", startAt, serviceName: "X", cancelUrl: url("s.ge") },
-        TZ,
-      );
-      expect(text).toContain(`- 15 ${m} 12:00,`);
+      expect(text("S", "X", startAt)).toContain(`- 15 ${m} 12:00,`);
     });
   });
 
   it("transliterates and sanitizes shop and service names", () => {
-    const text = reminderSmsText(
-      {
-        shopName: "სალონი „ლამაზი” 💅",
-        startAt: START,
-        serviceName: "მანიკიური [gel]",
-        cancelUrl: url("lamazi.rigshi.ge"),
-      },
-      TZ,
+    expect(text("სალონი „ლამაზი” 💅", "მანიკიური [gel]")).toBe(
+      "saloni lamazi: reminder - 8 Dec 15:30, manikiuri gel",
     );
-    expect(text).toBe(
-      `saloni lamazi: shekhseneba - 8 dek 15:30, manikiuri gel. Gaukmeba: ${url("lamazi.rigshi.ge")}`,
-    );
-    expect(isGsm7Basic(text)).toBe(true);
   });
 
-  const longGeorgian = "ძალიან გრძელი სახელის მქონე სილამაზის სალონი და ბარბერშოპი თბილისში";
-  const longService = "წვერის მოწესრიგება, თმის შეჭრა და დაბანა ცხელი პირსახოცით და მასაჟით";
+  const long = "ძალიან გრძელი სახელის მქონე სილამაზის სალონი და ბარბერშოპი თბილისში ".repeat(3);
 
-  it("shortens the service, then the shop, never the cancel URL", () => {
-    for (const host of [
-      "demo.rigshi.ge",
-      "a-really-long-custom-domain-for-a-shop.ge", // ~40 chars
-      `${"x".repeat(40)}.rigshi.ge`, // longest slug (40)
-      `${"y".repeat(37)}.com.ge`,
-    ]) {
-      const cancelUrl = url(host);
-      const text = reminderSmsText(
-        { shopName: longGeorgian, startAt: START, serviceName: longService, cancelUrl },
-        TZ,
-      );
-      expect(text.length, host).toBeLessThanOrEqual(REMINDER_SMS_MAX);
-      expect(text.endsWith(` ${cancelUrl}`), host).toBe(true);
-      expect(isGsm7Basic(text), host).toBe(true);
-      expect(text).toContain("8 dek 15:30");
-    }
+  it("shortens the service first, keeping the shop name whole", () => {
+    const t = text("Demo Barbershop", long);
+    expect(t.length).toBe(REMINDER_SMS_MAX);
+    expect(t.startsWith("Demo Barbershop: reminder - 8 Dec 15:30, dzalian")).toBe(true);
+    expect(t).not.toMatch(/[ ,.-]$/);
   });
 
-  it("keeps the shop name whole when only the service needs shortening", () => {
-    const cancelUrl = url("demo.rigshi.ge");
-    const text = reminderSmsText(
-      { shopName: "Demo Barbershop", startAt: START, serviceName: longService, cancelUrl },
-      TZ,
-    );
-    expect(text.length).toBe(REMINDER_SMS_MAX);
-    expect(text.startsWith("Demo Barbershop: shekhseneba - 8 dek 15:30, tsveris")).toBe(true);
-    expect(text).not.toMatch(/[ ,.-]\. Gaukmeba/); // no dangling separator before the period
-  });
-
-  it("drops the service when even a short one does not fit", () => {
-    const cancelUrl = url(`${"x".repeat(40)}.rigshi.ge`);
-    const text = reminderSmsText(
-      { shopName: longGeorgian, startAt: START, serviceName: longService, cancelUrl },
-      TZ,
-    );
-    expect(text).toMatch(/^dzalian \S+: shekhseneba - 8 dek 15:30\. Gaukmeba: https:/);
-    expect(text.length).toBeLessThanOrEqual(REMINDER_SMS_MAX);
-  });
-
-  it("drops the shop name last, and never cuts the URL even if it is huge", () => {
-    const hugeUrl = url(`${"z".repeat(100)}.ge`);
-    const text = reminderSmsText(
-      { shopName: "Shop", startAt: START, serviceName: "Cut", cancelUrl: hugeUrl },
-      TZ,
-    );
-    expect(text).toBe(`Shekhseneba - 8 dek 15:30. Gaukmeba: ${hugeUrl}`);
+  it("stays one GSM-7 SMS with two huge names", () => {
+    const t = text(long, long);
+    expect(t.length).toBeLessThanOrEqual(REMINDER_SMS_MAX);
+    expect(isGsm7Basic(t)).toBe(true);
+    expect(t).toContain("reminder - 8 Dec 15:30");
   });
 
   it("handles names that sanitize to nothing", () => {
-    const text = reminderSmsText(
-      { shopName: "💈💈", startAt: START, serviceName: "✂️", cancelUrl: url("a.ge") },
-      TZ,
-    );
-    expect(text).toBe(`Shekhseneba - 8 dek 15:30. Gaukmeba: ${url("a.ge")}`);
+    expect(text("💈💈", "✂️")).toBe("Reminder - 8 Dec 15:30");
   });
 });

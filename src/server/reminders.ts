@@ -3,9 +3,7 @@ import { z } from "zod";
 import { DEFAULT_TIMEZONE } from "@/core/availability/time";
 import { reminderSmsText } from "@/core/reminders/text";
 import { maskPhone, maskPhonesIn } from "@/lib/phone";
-import { shopSiteUrl } from "./dashboard/site-url";
 import { adminDb } from "./db/admin";
-import { serverEnv } from "./env";
 import { firstBlockedRule, type RateLimitHit } from "./rate-limit";
 import { reminderSmsRules } from "./rate-limit-rules";
 import { getSmsProvider, type SmsProvider } from "./sms";
@@ -15,7 +13,8 @@ import { getSmsProvider, type SmsProvider } from "./sms";
  *
  * pg_cron → POST /api/cron/reminders → runReminderJob → public.claim_due_reminders
  * (which stamps reminder_sent_at BEFORE returning the rows, so a reminder is
- * sent at most once) → caps → one GSM-7 SMS per booking. A failed or timed-out
+ * sent at most once) → caps → one English GSM-7 SMS per booking, without a
+ * link (D-49). A failed or timed-out
  * send is logged and lost, never retried. Only rows blocked by the platform
  * cap are released (reminder_sent_at reset) so the next tick retries them.
  */
@@ -59,14 +58,6 @@ export class ReminderSmsUnavailableError extends Error {
   }
 }
 
-/** Production config that would produce broken cancel links. Nothing was claimed. */
-export class ReminderMisconfiguredError extends Error {
-  constructor(message: string) {
-    super(message);
-    this.name = "ReminderMisconfiguredError";
-  }
-}
-
 export interface ReminderJobDeps {
   /** public.claim_due_reminders(p_limit): claims and returns due rows. */
   claim(limit: number): Promise<unknown[]>;
@@ -75,7 +66,6 @@ export interface ReminderJobDeps {
   hit?: RateLimitHit;
   /** Lazily resolves the provider; throws when none is configured. */
   sms(): SmsProvider;
-  site: { rootDomain: string; development: boolean; port: number };
   /** Milliseconds since the run started. */
   elapsedMs(): number;
   log: Pick<Console, "info" | "error">;
@@ -98,12 +88,10 @@ const claimedRow = z.object({
   service_name: z.string(),
   staff_name: z.string().nullable().optional(),
   customer_phone: z.string().regex(/^\+9955\d{8}$/),
-  cancel_token: z.string().regex(/^[0-9a-f]{48}$/),
 });
 type ClaimedRow = z.infer<typeof claimedRow>;
 
 function defaultDeps(): ReminderJobDeps {
-  const env = serverEnv();
   const started = Date.now();
   return {
     claim: async (limit) => {
@@ -123,11 +111,6 @@ function defaultDeps(): ReminderJobDeps {
       if (error) throw error;
     },
     sms: getSmsProvider,
-    site: {
-      rootDomain: env.ROOT_DOMAIN,
-      development: env.NODE_ENV !== "production",
-      port: env.APP_PORT,
-    },
     elapsedMs: () => Date.now() - started,
     log: console,
   };
@@ -158,20 +141,13 @@ async function withTimeout<T>(promise: Promise<T>, ms: number): Promise<T> {
 
 /**
  * Claims due reminders in batches and sends one SMS per booking.
- * Throws (before claiming anything) ReminderMisconfiguredError in production
- * with a localhost/dotless ROOT_DOMAIN, and ReminderSmsUnavailableError when
- * there is no SMS provider. Other errors (DB down) propagate.
+ * Throws (before claiming anything) ReminderSmsUnavailableError when there is
+ * no SMS provider. Other errors (DB down) propagate.
  */
 export async function runReminderJob(
   now: Date = new Date(),
   deps: ReminderJobDeps = defaultDeps(),
 ): Promise<ReminderJobResult> {
-  const root = deps.site.rootDomain;
-  if (!deps.site.development && (root === "localhost" || !root.includes("."))) {
-    throw new ReminderMisconfiguredError(
-      `ROOT_DOMAIN "${root}" can't build public cancel links in production`,
-    );
-  }
   // Resolve the provider BEFORE claiming: claiming marks rows as sent, so a
   // misconfigured deployment would otherwise silently burn every reminder.
   let sms: SmsProvider;
@@ -245,22 +221,11 @@ export async function runReminderJob(
       return;
     }
 
-    const siteUrl = shopSiteUrl(
-      // claim_due_reminders returns shop_custom_domain only when its status is
-      // "verified" (20261209000001_admin.sql), so a non-null value is verified.
-      {
-        slug: r.shop_slug,
-        customDomain: r.shop_custom_domain,
-        domainStatus: r.shop_custom_domain ? "verified" : null,
-      },
-      deps.site,
-    );
     const text = reminderSmsText(
       {
         shopName: r.shop_name,
         startAt: r.start_at,
         serviceName: r.service_name,
-        cancelUrl: `${siteUrl}/c/${r.cancel_token}`,
       },
       DEFAULT_TIMEZONE,
     );

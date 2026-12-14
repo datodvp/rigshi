@@ -162,7 +162,8 @@ Zod, and catches unexpected errors (they're logged and come back as `unknown`).
 - `normalizeGeorgianMobile`;
 - `firstBlockedRule(otpSendRules)`, cheapest first (a global-cap hit logs `ALERT:`);
 - insert into `otp_codes` (hash, 5 min TTL);
-- `getSmsProvider().send(phone, "<shop>: თქვენი კოდია 1234")`.
+- `getSmsProvider().send(phone, otpSmsText(shopName, code), { otp: true })`: English GSM-7,
+  `"Madmen: your code is 1234"`, shop name transliterated (D-49).
 
 On provider failure it logs a masked phone and returns `sms_failed`.
 

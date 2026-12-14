@@ -2,11 +2,7 @@ import { maskPhonesIn } from "@/lib/phone";
 import { refreshStaleDomains } from "@/server/domains/refresh-stale";
 import { serverEnv } from "@/server/env";
 import { recordHeartbeat } from "@/server/heartbeat";
-import {
-  ReminderMisconfiguredError,
-  ReminderSmsUnavailableError,
-  runReminderJob,
-} from "@/server/reminders";
+import { ReminderSmsUnavailableError, runReminderJob } from "@/server/reminders";
 import { cronSecretProblem, isAuthorizedCronRequest } from "@/server/reminders-auth";
 
 /**
@@ -18,7 +14,6 @@ import { cronSecretProblem, isAuthorizedCronRequest } from "@/server/reminders-a
  *   503 {error:"not_configured"}   CRON_SECRET unset, < 32 chars, or the local
  *                                  value in production (checked before auth)
  *   401 {error:"unauthorized"}     missing or wrong bearer
- *   500 {error:"misconfigured"}    production ROOT_DOMAIN unusable; nothing claimed
  *   500 {error:"sms_unavailable"}  no SMS provider; nothing claimed
  *   500 {error:"failed"}           e.g. DB error (rows claimed so far stay claimed)
  *
@@ -97,10 +92,6 @@ async function runReminders(started: number): Promise<Response> {
     );
     return json(r, 200);
   } catch (err) {
-    if (err instanceof ReminderMisconfiguredError) {
-      console.error(`ALERT: reminder job refused to run (nothing claimed): ${err.message}`);
-      return json({ error: "misconfigured" }, 500);
-    }
     if (err instanceof ReminderSmsUnavailableError) {
       console.error("ALERT: reminder job skipped, no SMS provider configured (nothing claimed)");
       return json({ error: "sms_unavailable" }, 500);
