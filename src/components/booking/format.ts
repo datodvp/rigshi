@@ -93,6 +93,11 @@ export function useBookingFormat() {
           })
         : parts(date).weekday,
     dayOfMonth: (date: LocalDate) => parts(date).day,
+    /** "დეკ" / "Dec". */
+    monthShort: (date: LocalDate) =>
+      native
+        ? format.dateTime(localDateToInstant(date), { month: "short", timeZone: SHOP_TIME_ZONE })
+        : parts(date).month,
     instantDate: (iso: string) => localDate(instantToLocalDate(iso)),
     instantTime: (iso: string) =>
       format.dateTime(new Date(iso), {

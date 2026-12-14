@@ -2,134 +2,237 @@
 
 import Link from "next/link";
 import { useTranslations } from "next-intl";
-import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
 import type { CalendarData } from "@/lib/dashboard-contract";
 import { useDashboardFormat } from "../format";
 import { EmptyState, PlusIcon } from "../ui";
+import { AgendaList } from "./AgendaList";
 import { BookingSheet } from "./BookingSheet";
+import { DayStrip } from "./DayStrip";
 import { DayTimeline } from "./DayTimeline";
 import { WeekList } from "./WeekList";
-import { calendarHref, minutesOnDate, shiftDate, visibleHours } from "./calendar-utils";
+import {
+  CalendarLink,
+  CalendarNavProvider,
+  useCalendarNav,
+  usePendingCalendarQuery,
+} from "./calendar-nav";
+import {
+  calendarHref,
+  dayFullness,
+  minutesOnDate,
+  shiftDate,
+  visibleHours,
+} from "./calendar-utils";
+import { useSwipe } from "./useSwipe";
 
 const chip =
-  "flex min-h-11 shrink-0 items-center rounded-full border px-4 text-sm font-medium whitespace-nowrap aria-[current=true]:border-neutral-900 aria-[current=true]:bg-neutral-900 aria-[current=true]:text-white border-neutral-300 text-neutral-800 active:bg-neutral-100";
+  "flex min-h-9 shrink-0 items-center rounded-full border px-3 text-sm font-medium whitespace-nowrap aria-[current=true]:border-neutral-900 aria-[current=true]:bg-neutral-900 aria-[current=true]:text-white border-neutral-300 text-neutral-800 active:bg-neutral-100";
+
+function Chevron({ dir }: { dir: "left" | "right" }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      className="size-5"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={2}
+      aria-hidden
+    >
+      <path
+        d={dir === "left" ? "M15 5l-7 7 7 7" : "M9 5l7 7-7 7"}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
+/** Staff toggle chip: solid when shown, dashed and grey when hidden. */
+function staffChip(visible: boolean) {
+  return `flex min-h-9 shrink-0 items-center gap-1.5 rounded-full border pr-3 pl-1.5 text-sm font-medium whitespace-nowrap active:bg-neutral-100 ${
+    visible
+      ? "border-neutral-300 bg-white text-neutral-900"
+      : "border-dashed border-neutral-300 text-neutral-400"
+  }`;
+}
+
+function CheckMark({ on }: { on: boolean }) {
+  return (
+    <span
+      aria-hidden
+      className={`flex size-5 items-center justify-center rounded-full ${on ? "bg-neutral-900 text-white" : "border border-neutral-300"}`}
+    >
+      {on && (
+        <svg
+          viewBox="0 0 24 24"
+          className="size-3.5"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth={3}
+        >
+          <path d="M5 12.5l4.5 4.5L19 7.5" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
+      )}
+    </span>
+  );
+}
 
 const iconButton =
   "flex size-11 shrink-0 items-center justify-center rounded-full border border-neutral-300 active:bg-neutral-100";
 
 /**
- * Calendar page (client part). All navigation is URL-based
- * (?view&date&staff), so the server loader stays the single source of data;
- * only the booking sheet and the "show cancelled" toggle are local state.
+ * Calendar page (client part): a compact top bar (date with picker, Today,
+ * Day / List / Week), the week's day strip, staff chips, then the view. All
+ * navigation is URL-based (?view&date&staff), so the server loader stays the
+ * single source of data; only the booking sheet is local state. Phones: swipe the strip for weeks, the list (and the day
+ * grid when its columns fit) for days. Navigation runs as a transition
+ * (calendar-nav.tsx): while the next day loads the content dims, a thin bar
+ * runs on top, and the tapped day / view is marked at once.
  */
 export function CalendarView({ data }: { data: CalendarData }) {
+  return (
+    <CalendarNavProvider>
+      <CalendarScreen data={data} />
+    </CalendarNavProvider>
+  );
+}
+
+function CalendarScreen({ data }: { data: CalendarData }) {
   const t = useTranslations("dashboard.calendar");
   const f = useDashboardFormat();
-  const router = useRouter();
+  const { go, pendingHref } = useCalendarNav();
+  const pending = usePendingCalendarQuery();
   const dateInput = useRef<HTMLInputElement>(null);
   const [openId, setOpenId] = useState<string | null>(null);
-  const [showCancelled, setShowCancelled] = useState(false);
   const { query, dates, today } = data;
 
-  const cancelledCount = data.bookings.filter((b) => b.status === "cancelled").length;
-  const bookings = showCancelled
-    ? data.bookings
-    : data.bookings.filter((b) => b.status !== "cancelled");
+  const bookings = data.bookings;
   const open = data.bookings.find((b) => b.id === openId) ?? null;
   const staffName = new Map(data.staff.map((s) => [s.id, s.name]));
 
   const label =
-    query.view === "day"
-      ? f.localDate(query.date)
-      : `${f.localDate(dates[0])} – ${f.localDate(dates[dates.length - 1])}`;
-  const newBookingHref = `/bookings/new?date=${query.view === "day" ? query.date : today}${
-    query.staffId ? `&staff=${query.staffId}` : ""
+    query.view !== "week" ? f.localDate(query.date) : weekLabel(dates[0], dates[dates.length - 1]);
+  // Phones: the day strip already shows the weekday, so "15 დეკ" is enough.
+  const shortLabel =
+    query.view !== "week"
+      ? `${f.dayOfMonth(query.date)} ${f.monthShort(query.date)}`
+      : weekLabel(dates[0], dates[dates.length - 1]);
+  /** "14 – 20 დეკ", or "29 დეკ – 4 იან" across months. */
+  function weekLabel(first: string, last: string) {
+    const m1 = f.monthShort(first);
+    const m2 = f.monthShort(last);
+    return m1 === m2
+      ? `${f.dayOfMonth(first)} – ${f.dayOfMonth(last)} ${m2}`
+      : `${f.dayOfMonth(first)} ${m1} – ${f.dayOfMonth(last)} ${m2}`;
+  }
+  const newBookingHref = `/bookings/new?date=${query.view !== "week" ? query.date : today}${
+    data.staff.length === 1 && data.staffOptions.length > 1 ? `&staff=${data.staff[0].id}` : ""
   }`;
   const dayHasBookings =
     query.view === "day" && bookings.some((b) => minutesOnDate(b.startAt, b.endAt, query.date));
 
-  return (
-    <div className="flex flex-col gap-3">
-      <h1 className="sr-only">{t("title")}</h1>
+  const swipeDay = useSwipe((direction) =>
+    go(calendarHref(query, { date: shiftDate(query, direction) })),
+  );
+  const shownView = pending?.view ?? query.view;
+  // Hidden staff, already as tapped while the new URL loads.
+  const hidden = pending ? pending.hidden : (query.hidden ?? []);
+  const visibleCount = data.staffOptions.filter((s) => !hidden.includes(s.id)).length;
+  // Nobody works this day (shop closed or everybody off): say so instead of
+  // leaving the owner to read an all-grey grid.
+  const closed = query.view !== "week" && dayFullness(data.staff, bookings, query.date) === null;
+  // Day grid columns fit a phone with up to 3 staff; then a sideways swipe
+  // can change the day. With more, sideways is for scrolling the columns.
+  const daySwipe = data.staff.length <= 3 ? swipeDay : {};
 
-      {/* Date navigation */}
-      <div className="flex flex-wrap items-center gap-2">
-        <div className="flex w-full min-w-0 items-center gap-2 sm:w-auto sm:flex-1">
-          <Link
-            href={calendarHref(query, { date: shiftDate(query, -1) })}
-            aria-label={query.view === "day" ? t("prevDay") : t("prevWeek")}
-            className={iconButton}
+  return (
+    <div className="flex flex-col gap-2">
+      <h1 className="sr-only">{t("title")}</h1>
+      <div
+        aria-hidden
+        className={`pointer-events-none fixed inset-x-0 top-0 z-50 h-0.5 overflow-hidden transition-opacity duration-200 ${pendingHref ? "opacity-100 delay-100" : "opacity-0"}`}
+      >
+        <div className="h-full w-1/3 animate-[calendar-progress_1s_ease-in-out_infinite] bg-neutral-900" />
+      </div>
+
+      {/* Top bar: date (opens a date picker), Today, view switch, new booking (md+) */}
+      <div className="flex items-center gap-2">
+        <CalendarLink
+          href={calendarHref(query, { date: shiftDate(query, -1) })}
+          aria-label={query.view === "week" ? t("prevWeek") : t("prevDay")}
+          className={`${iconButton} hidden md:flex`}
+        >
+          <Chevron dir="left" />
+        </CalendarLink>
+        <div className="relative min-w-0 flex-1 md:flex-none">
+          <button
+            type="button"
+            onClick={() => dateInput.current?.showPicker?.()}
+            className="flex min-h-11 max-w-full items-center gap-1 rounded-lg px-1 text-left text-base font-semibold active:bg-neutral-100 md:px-2 md:text-lg"
+            aria-label={t("pickDate", { date: label })}
           >
+            <span className="truncate md:hidden">{shortLabel}</span>
+            <span className="hidden truncate md:inline">{label}</span>
             <svg
               viewBox="0 0 24 24"
-              className="size-5"
+              className="size-4 shrink-0 text-neutral-500"
               fill="none"
               stroke="currentColor"
-              strokeWidth={2}
+              strokeWidth={2.5}
               aria-hidden
             >
-              <path d="M15 5l-7 7 7 7" strokeLinecap="round" strokeLinejoin="round" />
+              <path d="M6 9l6 6 6-6" strokeLinecap="round" strokeLinejoin="round" />
             </svg>
-          </Link>
-          <div className="relative min-w-0 flex-1">
-            <button
-              type="button"
-              onClick={() => dateInput.current?.showPicker?.()}
-              className="flex min-h-11 w-full items-center justify-center rounded-lg px-1 text-center text-sm font-semibold active:bg-neutral-100 sm:text-base"
-              aria-label={t("pickDate", { date: label })}
-            >
-              <span className="truncate">{label}</span>
-            </button>
-            <input
-              ref={dateInput}
-              type="date"
-              tabIndex={-1}
-              aria-hidden
-              value={query.date}
-              onChange={(e) => {
-                if (e.target.value) router.push(calendarHref(query, { date: e.target.value }));
-              }}
-              className="pointer-events-none absolute inset-0 opacity-0"
-            />
-          </div>
-          <Link
-            href={calendarHref(query, { date: shiftDate(query, 1) })}
-            aria-label={query.view === "day" ? t("nextDay") : t("nextWeek")}
-            className={iconButton}
-          >
-            <svg
-              viewBox="0 0 24 24"
-              className="size-5"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth={2}
-              aria-hidden
-            >
-              <path d="M9 5l7 7-7 7" strokeLinecap="round" strokeLinejoin="round" />
-            </svg>
-          </Link>
+          </button>
+          <input
+            ref={dateInput}
+            type="date"
+            tabIndex={-1}
+            aria-hidden
+            value={query.date}
+            onChange={(e) => {
+              if (e.target.value) go(calendarHref(query, { date: e.target.value }));
+            }}
+            className="pointer-events-none absolute inset-0 opacity-0"
+          />
         </div>
-        <div className="flex w-full items-center gap-2 sm:w-auto">
+        <CalendarLink
+          href={calendarHref(query, { date: shiftDate(query, 1) })}
+          aria-label={query.view === "week" ? t("nextWeek") : t("nextDay")}
+          className={`${iconButton} hidden md:flex`}
+        >
+          <Chevron dir="right" />
+        </CalendarLink>
+        <div className="ml-auto flex shrink-0 items-center gap-1.5">
           {!dates.includes(today) && (
-            <Link href={calendarHref(query, { date: today })} className={chip}>
+            <CalendarLink
+              href={calendarHref(query, { date: today })}
+              className="flex min-h-9 items-center rounded-full border border-neutral-300 px-3 text-sm font-medium active:bg-neutral-100"
+            >
               {t("today")}
-            </Link>
+            </CalendarLink>
           )}
           <div
             role="group"
             aria-label={t("viewLabel")}
-            className="flex rounded-full border border-neutral-300 p-0.5"
+            className="flex rounded-full bg-neutral-100 p-0.5"
           >
-            {(["day", "week"] as const).map((v) => (
-              <Link
+            {(
+              [
+                ["day", "viewDay"],
+                ["list", "viewList"],
+                ["week", "viewWeek"],
+              ] as const
+            ).map(([v, key]) => (
+              <CalendarLink
                 key={v}
                 href={calendarHref(query, { view: v })}
-                aria-current={query.view === v}
-                className="flex min-h-10 items-center rounded-full px-4 text-sm font-medium aria-[current=true]:bg-neutral-900 aria-[current=true]:text-white"
+                aria-current={shownView === v}
+                className="flex min-h-9 items-center rounded-full px-3 text-sm font-medium text-neutral-600 aria-[current=true]:bg-white aria-[current=true]:text-neutral-900 aria-[current=true]:shadow-sm"
               >
-                {t(v === "day" ? "viewDay" : "viewWeek")}
-              </Link>
+                {t(key)}
+              </CalendarLink>
             ))}
           </div>
           <Link
@@ -142,81 +245,128 @@ export function CalendarView({ data }: { data: CalendarData }) {
         </div>
       </div>
 
-      {/* Staff filter */}
-      {data.staff.length > 0 && (
-        <nav aria-label={t("staffFilter")} className="-mx-4 overflow-x-auto px-4 md:mx-0 md:px-0">
-          <ul className="flex gap-2">
-            <li>
-              <Link
-                href={calendarHref(query, { staffId: undefined })}
-                aria-current={!query.staffId}
-                className={chip}
-              >
-                {t("allStaff")}
-              </Link>
-            </li>
-            {data.staff.length > 1 || query.staffId
-              ? data.staff.map((s) => (
-                  <li key={s.id}>
-                    <Link
-                      href={calendarHref(query, { staffId: s.id })}
-                      aria-current={query.staffId === s.id}
+      <DayStrip data={data} />
+
+      {/* Staff show/hide toggles (only with several staff) */}
+      {data.staffOptions.length > 1 && (
+        <nav
+          aria-label={t("staffFilter")}
+          className="-mx-4 [scrollbar-width:none] overflow-x-auto px-4 md:mx-0 md:px-0 [&::-webkit-scrollbar]:hidden"
+        >
+          <ul className="flex items-center gap-1.5">
+            {data.staffOptions.length > 1 && (
+              <>
+                {data.staffOptions.map((s) => {
+                  const visible = !hidden.includes(s.id);
+                  const lastVisible = visible && visibleCount === 1;
+                  const content = (
+                    <>
+                      <CheckMark on={visible} />
+                      {s.name}
+                    </>
+                  );
+                  return (
+                    <li key={s.id}>
+                      {lastVisible ? (
+                        // At least one person stays shown.
+                        <span aria-disabled className={staffChip(true)}>
+                          {content}
+                        </span>
+                      ) : (
+                        <CalendarLink
+                          href={calendarHref(query, {
+                            hidden: visible
+                              ? [...hidden, s.id]
+                              : hidden.filter((id) => id !== s.id),
+                          })}
+                          role="checkbox"
+                          aria-checked={visible}
+                          aria-label={t(visible ? "hideStaff" : "showStaff", { name: s.name })}
+                          className={staffChip(visible)}
+                        >
+                          {content}
+                        </CalendarLink>
+                      )}
+                    </li>
+                  );
+                })}
+                {/* After the chips, so showing it never moves the chip just tapped. */}
+                {hidden.length > 0 && (
+                  <li>
+                    <CalendarLink
+                      href={calendarHref(query, { hidden: undefined })}
                       className={chip}
                     >
-                      {s.name}
-                    </Link>
+                      {t("showAllStaff")}
+                    </CalendarLink>
                   </li>
-                ))
-              : null}
+                )}
+              </>
+            )}
           </ul>
         </nav>
       )}
 
-      {cancelledCount > 0 && (
-        <label className="flex min-h-11 cursor-pointer items-center gap-2 self-start text-sm text-neutral-700">
-          <input
-            type="checkbox"
-            checked={showCancelled}
-            onChange={(e) => setShowCancelled(e.target.checked)}
-            className="size-5 accent-neutral-900"
-          />
-          {t("showCancelled", { count: cancelledCount })}
-        </label>
-      )}
-
-      {data.staff.length === 0 ? (
-        <EmptyState>
-          {t("noStaff")}{" "}
-          <Link href="/staff/new" className="font-semibold underline underline-offset-2">
-            {t("addStaff")}
-          </Link>
-        </EmptyState>
-      ) : query.view === "day" ? (
-        <>
-          {!dayHasBookings && <p className="text-sm text-neutral-600">{t("noBookingsDay")}</p>}
-          <DayTimeline
-            date={query.date}
+      <div
+        aria-busy={pendingHref ? true : undefined}
+        className={`flex flex-col gap-2 transition-opacity ${pendingHref ? "opacity-50 delay-100 duration-200" : "duration-0"}`}
+      >
+        {closed && data.staff.length > 0 && (
+          <p className="rounded-xl bg-neutral-100 px-3 py-2 text-sm text-neutral-700">
+            {t("closedDay")}
+          </p>
+        )}
+        {data.staff.length === 0 ? (
+          <EmptyState>
+            {t("noStaff")}{" "}
+            <Link href="/staff/new" className="font-semibold underline underline-offset-2">
+              {t("addStaff")}
+            </Link>
+          </EmptyState>
+        ) : query.view === "day" ? (
+          <>
+            {!dayHasBookings && !closed && (
+              <p className="text-xs text-neutral-600">
+                {t("noBookingsDay")} {t("tapHint")}
+              </p>
+            )}
+            <div {...daySwipe}>
+              <DayTimeline
+                key={query.date}
+                date={query.date}
+                today={today}
+                staff={data.staff}
+                bookings={bookings}
+                range={visibleHours(data.staff, bookings, query.date)}
+                onOpen={setOpenId}
+                onEmptyTap={(staffId, time) =>
+                  go(`/bookings/new?date=${query.date}&time=${time}&staff=${staffId}`)
+                }
+              />
+            </div>
+          </>
+        ) : query.view === "list" ? (
+          <div {...swipeDay} className="min-h-[50dvh]">
+            <AgendaList
+              date={query.date}
+              staff={data.staff}
+              bookings={bookings}
+              showStaff={data.staff.length > 1}
+              newBookingHref={newBookingHref}
+              onOpen={setOpenId}
+            />
+          </div>
+        ) : (
+          <WeekList
+            query={query}
+            dates={dates}
             today={today}
             staff={data.staff}
             bookings={bookings}
-            range={visibleHours(data.staff, bookings, query.date)}
             onOpen={setOpenId}
-            onEmptyTap={(staffId, time) =>
-              router.push(`/bookings/new?date=${query.date}&time=${time}&staff=${staffId}`)
-            }
           />
-          <p className="text-xs text-neutral-500">{t("tapHint")}</p>
-        </>
-      ) : (
-        <WeekList
-          query={query}
-          dates={dates}
-          today={today}
-          staff={data.staff}
-          bookings={bookings}
-          onOpen={setOpenId}
-        />
-      )}
+        )}
+      </div>
 
       {/* New booking: floating button on phones (above the tab bar) */}
       <Link

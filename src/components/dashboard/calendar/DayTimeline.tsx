@@ -1,7 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { useSyncExternalStore } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   localDateOf,
   localMinutesOf,
@@ -10,26 +10,41 @@ import {
 } from "@/core/availability/time";
 import type { CalendarBooking, CalendarStaff, LocalDate } from "@/lib/dashboard-contract";
 import { useDashboardFormat } from "../format";
-import { Avatar } from "../ui";
 import { SHOP_TZ, STATUS_STYLES, minutesOnDate } from "./calendar-utils";
+import { useNowMinute } from "./useNowMinute";
 
-/** Pixels per minute of the timeline (84 px per hour: a 15-minute booking is 21 px). */
-const PX = 1.4;
+/** Pixels per minute of the timeline (72 px per hour: a 30-minute booking is 36 px, two lines). */
+const PX = 1.2;
 const HOUR_PX = 60 * PX;
 
-/** Current minute (client only; null on the server so hydration matches). */
-function subscribeMinute(callback: () => void) {
-  const id = setInterval(callback, 30_000);
-  return () => clearInterval(id);
+/** Small round staff photo or initial for the column header. */
+function StaffMark({ name, photoUrl }: { name: string; photoUrl: string | null }) {
+  return photoUrl ? (
+    // eslint-disable-next-line @next/next/no-img-element
+    <img
+      src={photoUrl}
+      alt=""
+      width={24}
+      height={24}
+      className="size-6 shrink-0 rounded-full object-cover"
+    />
+  ) : (
+    <span
+      aria-hidden
+      className="hidden size-6 shrink-0 items-center justify-center rounded-full bg-neutral-200 text-xs font-semibold text-neutral-700 sm:flex"
+    >
+      {name.charAt(0)}
+    </span>
+  );
 }
-const minuteNow = () => Math.floor(Date.now() / 60_000);
-const noMinute = () => null;
 
 /**
- * Day view: one column per staff member (side by side, horizontally
- * scrollable on phones), a sticky time gutter and staff header. Grey =
- * outside working hours, hatched = time off. Tapping empty space opens the
- * manual booking form at that time (rounded down to 15 minutes).
+ * Day view: one column per staff member (up to three fit a phone screen;
+ * more scroll sideways), a sticky time gutter and staff header. Grey =
+ * outside working hours, hatched = time off. It opens scrolled to "now"
+ * (today) or to the first booking. Tapping empty space marks a 15-minute
+ * slot with a "+ time" chip; tapping the chip opens the manual booking form
+ * there (two steps, so scrolling taps never start a booking by accident).
  */
 export function DayTimeline({
   date,
@@ -50,7 +65,9 @@ export function DayTimeline({
 }) {
   const t = useTranslations("dashboard.calendar");
   const f = useDashboardFormat();
-  const nowMinute = useSyncExternalStore(subscribeMinute, minuteNow, noMinute);
+  const nowMinute = useNowMinute();
+  const scroller = useRef<HTMLDivElement>(null);
+  const [ghost, setGhost] = useState<{ staffId: string; min: number } | null>(null);
 
   const height = (range.endMin - range.startMin) * PX;
   const top = (min: number) => (min - range.startMin) * PX;
@@ -66,14 +83,36 @@ export function DayTimeline({
     }
   }
 
-  const single = staff.length === 1;
+  // Scroll to the interesting part once per day shown: now (today), else the
+  // first booking, else the start of the grid. 30 minutes of context above.
+  const firstBookingMin = bookings
+    .map((b) => minutesOnDate(b.startAt, b.endAt, date)?.start)
+    .filter((m): m is number => m !== undefined)
+    .reduce((a, b) => Math.min(a, b), Infinity);
+  useEffect(() => {
+    const el = scroller.current;
+    if (!el) return;
+    let target = Number.isFinite(firstBookingMin) ? firstBookingMin : range.startMin;
+    if (date === today) {
+      const now = new Date();
+      if (localDateOf(now, SHOP_TZ) === date) target = localMinutesOf(now, SHOP_TZ);
+    }
+    el.scrollTop = Math.max(0, (target - 30 - range.startMin) * PX);
+    // Only when the day changes, not on every booking update.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [date]);
+
+  const columnMin = staff.length === 1 ? "0" : staff.length <= 3 ? "5.5rem" : "7rem";
 
   return (
-    <div className="max-h-[calc(100dvh-15rem)] min-h-80 overflow-auto rounded-xl border border-neutral-200 md:max-h-[calc(100dvh-11rem)]">
+    <div
+      ref={scroller}
+      className="h-[calc(100dvh-17.5rem)] min-h-72 overflow-auto overscroll-contain rounded-xl border border-neutral-200 md:h-[calc(100dvh-13rem)]"
+    >
       <div
         className="grid"
         style={{
-          gridTemplateColumns: `3rem repeat(${staff.length}, minmax(${single ? "12rem" : "9.5rem"}, 1fr))`,
+          gridTemplateColumns: `2.75rem repeat(${staff.length}, minmax(${columnMin}, 1fr))`,
         }}
       >
         {/* Header row */}
@@ -81,12 +120,10 @@ export function DayTimeline({
         {staff.map((s) => (
           <div
             key={s.id}
-            className="sticky top-0 z-20 flex min-w-0 items-center gap-2 border-b border-l border-neutral-200 bg-white px-2 py-2"
+            className="sticky top-0 z-20 flex min-w-0 items-center justify-center gap-1.5 border-b border-l border-neutral-200 bg-white px-1.5 py-1.5"
           >
-            <span className="origin-left scale-75">
-              <Avatar name={s.name} photoUrl={s.photoUrl} />
-            </span>
-            <span className="-ml-2 min-w-0 truncate text-sm font-semibold">
+            <StaffMark name={s.name} photoUrl={s.photoUrl} />
+            <span className="min-w-0 truncate text-sm font-semibold">
               {s.name}
               {!s.active && (
                 <span className="font-normal text-neutral-500"> · {t("inactiveStaff")}</span>
@@ -127,7 +164,7 @@ export function DayTimeline({
               onClick={(e) => {
                 const y = e.clientY - e.currentTarget.getBoundingClientRect().top;
                 const min = range.startMin + Math.floor(y / PX / 15) * 15;
-                onEmptyTap(s.id, minutesToTime(Math.min(Math.max(min, 0), 1425)));
+                setGhost({ staffId: s.id, min: Math.min(Math.max(min, 0), 1425) });
               }}
             >
               {working.map((h) => {
@@ -171,6 +208,20 @@ export function DayTimeline({
                   style={{ top: nowTop }}
                 />
               )}
+              {ghost?.staffId === s.id && (
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    onEmptyTap(s.id, minutesToTime(ghost.min));
+                  }}
+                  aria-label={t("addAt", { time: minutesToTime(ghost.min) })}
+                  className="absolute inset-x-1 z-[3] flex items-center justify-center gap-1 rounded-md border-2 border-dashed border-neutral-900 bg-white/90 text-xs font-semibold text-neutral-900 tabular-nums shadow-sm"
+                  style={{ top: top(ghost.min) + 1, height: 30 * PX - 2 }}
+                >
+                  + {minutesToTime(ghost.min)}
+                </button>
+              )}
               {mine.map((b) => {
                 const m = minutesOnDate(b.startAt, b.endAt, date);
                 if (!m) return null;
@@ -185,15 +236,14 @@ export function DayTimeline({
                       e.stopPropagation();
                       onOpen(b.id);
                     }}
-                    className={`absolute inset-x-1 overflow-hidden rounded-md border-l-4 px-1.5 text-left text-xs leading-4 shadow-sm ${STATUS_STYLES[b.status]} ${b.status === "cancelled" ? "z-0" : "z-[1]"}`}
+                    className={`absolute inset-x-0.5 overflow-hidden rounded-md border-l-4 px-1 py-0.5 text-left text-xs leading-4 shadow-sm ${STATUS_STYLES[b.status]} ${b.status === "cancelled" ? "z-0" : "z-[1]"}`}
                     style={{ top: top(start) + 1, height: h - 2 }}
                   >
-                    <span className="block truncate font-semibold tabular-nums">
-                      {f.instantTime(b.startAt)} {b.serviceName}
+                    <span className="block truncate font-semibold">
+                      <span className="tabular-nums">{f.instantTime(b.startAt)}</span>{" "}
+                      {b.customerName || t("walkIn")}
                     </span>
-                    {h >= 36 && (
-                      <span className="block truncate">{b.customerName || t("walkIn")}</span>
-                    )}
+                    {h >= 32 && <span className="block truncate opacity-80">{b.serviceName}</span>}
                   </button>
                 );
               })}

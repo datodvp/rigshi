@@ -135,7 +135,7 @@ cookie, so classic dynamic rendering is simpler.
 - [x] 2. Availability engine: pure logic, unit tests, exclusion constraint, transactional booking
 - [x] 3. Customer booking page: three booking paths, "any professional", SMS code verification,
       180-day device sessions (per shop), confirmation, cancel link `/c/{token}`, SMS cost and abuse limits
-- [x] 4. Shop dashboard: owner login, day/week calendar per staff, manual bookings, booking
+- [x] 4. Shop dashboard: owner login, day/list/week calendar per staff, manual bookings, booking
       actions, services, staff, working hours, time off, settings with logo upload
 - [x] 5. Reminders: one Latin GSM-7 reminder SMS per booking with the cancel link (pg_cron → pg_net →
       `/api/cron/reminders`, at-most-once, daily caps), nightly cleanup of OTP codes, rate limits and sessions

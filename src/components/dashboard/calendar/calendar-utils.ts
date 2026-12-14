@@ -8,17 +8,43 @@ import type {
 
 export const SHOP_TZ = "Asia/Tbilisi";
 
-/** Calendar URL ("/?view=…&date=…&staff=…") with some params changed. */
+/** Calendar URL ("/?view=…&date=…&hide=…") with some params changed. */
 export function calendarHref(query: CalendarQuery, patch: Partial<CalendarQuery> = {}): string {
   const q = { ...query, ...patch };
   const params = new URLSearchParams({ view: q.view, date: q.date });
-  if (q.staffId) params.set("staff", q.staffId);
+  if (q.hidden?.length) params.set("hide", [...q.hidden].sort().join(","));
   return `/?${params.toString()}`;
 }
 
-/** Prev/next target: ±1 day in day view, ±7 days in week view. */
+/** Prev/next target: ±1 day in day and list view, ±7 days in week view. */
 export function shiftDate(query: CalendarQuery, direction: -1 | 1): LocalDate {
   return addDays(query.date, direction * (query.view === "week" ? 7 : 1));
+}
+
+/**
+ * How full a day is for the shown staff: booked minutes (not cancelled) over
+ * working minutes, 0–1. Null when nobody works that day (closed).
+ */
+export function dayFullness(
+  staff: CalendarStaff[],
+  bookings: CalendarBooking[],
+  date: LocalDate,
+): number | null {
+  let working = 0;
+  for (const s of staff) {
+    for (const h of s.hours) {
+      if (h.date === date) working += timeToMinutes(h.end) - timeToMinutes(h.start);
+    }
+  }
+  if (working === 0) return null;
+  let booked = 0;
+  const shown = new Set(staff.map((s) => s.id));
+  for (const b of bookings) {
+    if (b.status === "cancelled" || !shown.has(b.staffId)) continue;
+    const m = minutesOnDate(b.startAt, b.endAt, date);
+    if (m) booked += m.end - m.start;
+  }
+  return Math.min(1, booked / working);
 }
 
 /** The part of an interval [startAt, endAt) that lies on `date`, in minutes from local midnight. */

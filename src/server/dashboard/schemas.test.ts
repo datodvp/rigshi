@@ -26,16 +26,14 @@ describe("parseCalendarQuery", () => {
   });
 
   it("reads valid params", () => {
-    expect(parseCalendarQuery({ view: "week", date: "2026-12-10", staff: ID }, TODAY)).toEqual({
-      view: "week",
-      date: "2026-12-10",
-      staffId: ID,
-    });
+    expect(
+      parseCalendarQuery({ view: "week", date: "2026-12-10", hide: `${ID},${ID2},${ID}` }, TODAY),
+    ).toEqual({ view: "week", date: "2026-12-10", hidden: [ID, ID2] });
   });
 
   it("falls back per param on garbage instead of failing", () => {
     expect(
-      parseCalendarQuery({ view: "month", date: "2026-02-30", staff: "'; drop" }, TODAY),
+      parseCalendarQuery({ view: "month", date: "2026-02-30", hide: `${ID},'; drop` }, TODAY),
     ).toEqual({ view: "day", date: TODAY });
   });
 

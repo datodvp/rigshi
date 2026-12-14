@@ -41,9 +41,14 @@ export const idInput = z.object({ id });
 // --- Calendar URL ----------------------------------------------------------
 
 const calendarParams = {
-  view: z.enum(["day", "week"]),
+  view: z.enum(["day", "list", "week"]),
   date: localDate,
-  staff: id,
+  hide: z
+    .string()
+    .max(2000)
+    .transform((v) => v.split(","))
+    .pipe(z.array(id).max(50))
+    .transform((ids) => [...new Set(ids)]),
 };
 
 const first = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v);
@@ -55,11 +60,11 @@ export function parseCalendarQuery(
 ): CalendarQuery {
   const view = calendarParams.view.safeParse(first(params.view));
   const date = calendarParams.date.safeParse(first(params.date));
-  const staff = calendarParams.staff.safeParse(first(params.staff));
+  const hide = calendarParams.hide.safeParse(first(params.hide));
   return {
     view: view.success ? view.data : "day",
     date: date.success ? date.data : today,
-    ...(staff.success ? { staffId: staff.data } : {}),
+    ...(hide.success && hide.data.length ? { hidden: hide.data } : {}),
   };
 }
 

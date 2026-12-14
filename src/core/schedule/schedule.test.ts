@@ -19,6 +19,7 @@ describe("mondayOf / calendarDates", () => {
 
   it("returns the single day for the day view", () => {
     expect(calendarDates("day", "2026-12-10")).toEqual(["2026-12-10"]);
+    expect(calendarDates("list", "2026-12-10")).toEqual(["2026-12-10"]);
   });
 
   it("returns Monday..Sunday for the week view, across month and year ends", () => {

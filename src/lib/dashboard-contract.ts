@@ -86,18 +86,22 @@ export interface OwnerShop {
 
 // ---------------------------------------------------------------------------
 // Calendar   (page loader: getCalendar in src/server/dashboard/calendar.ts)
-//   URL: /?view=day|week&date=YYYY-MM-DD&staff=<id>   (defaults: day, today, all staff)
+//   URL: /?view=day|list|week&date=YYYY-MM-DD&hide=<id>,<id>   (defaults: day, today, nobody hidden)
+//   day = staff columns on a time grid; list = that day's bookings as a list; week = Mon–Sun.
 // ---------------------------------------------------------------------------
 
 export type BookingStatus = "booked" | "done" | "cancelled" | "no_show";
 export type BookingSource = "online" | "manual";
 
 export interface CalendarQuery {
-  view: "day" | "week";
-  /** Day view: that day. Week view: any day of the week (weeks start Monday). */
+  view: "day" | "list" | "week";
+  /** Day and list view: that day. Week view: any day of the week (weeks start Monday). */
   date: LocalDate;
-  /** Omitted = all staff. */
-  staffId?: string;
+  /**
+   * Staff hidden with the staff toggles (URL `hide=<id>,<id>`); omitted = everybody shown.
+   * Never hides every shown candidate (the loader then clears it).
+   */
+  hidden?: string[];
 }
 
 export interface CalendarStaff {
@@ -128,12 +132,23 @@ export interface CalendarBooking {
 
 export interface CalendarData {
   query: CalendarQuery;
-  /** Local dates shown: 1 (day) or 7 (week, Monday first). */
+  /** Local dates shown: 1 (day, list) or 7 (week, Monday first). */
   dates: LocalDate[];
+  /**
+   * Monday–Sunday of the week containing query.date, with the number of
+   * non-cancelled bookings starting that day (hidden staff left out). Drives
+   * the day strip in every view.
+   */
+  week: { date: LocalDate; count: number }[];
   today: LocalDate;
-  /** Staff to show (the filtered one, or all active + any inactive with bookings in range), by sort order. */
+  /**
+   * Everybody the staff toggles offer: all active staff + inactive staff with
+   * bookings in the range, by sort order. Hidden ones included.
+   */
+  staffOptions: { id: string; name: string; photoUrl: string | null }[];
+  /** Staff to show: `staffOptions` minus `query.hidden`, by sort order. */
   staff: CalendarStaff[];
-  /** Every booking in the range, cancelled included (UI may hide or fade them). */
+  /** Every booking in the range except cancelled ones (the calendar never shows those). */
   bookings: CalendarBooking[];
 }
 

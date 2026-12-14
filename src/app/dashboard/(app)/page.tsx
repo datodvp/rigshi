@@ -8,7 +8,7 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: t("calendar") };
 }
 
-/** Calendar: /?view=day|week&date=YYYY-MM-DD&staff=<id> (parsed by getCalendar). */
+/** Calendar: /?view=day|list|week&date=YYYY-MM-DD&hide=<id>,<id> (parsed by getCalendar). */
 export default async function CalendarPage({ searchParams }: PageProps<"/dashboard">) {
   const data = await getCalendar(await searchParams);
   return <CalendarView data={data} />;

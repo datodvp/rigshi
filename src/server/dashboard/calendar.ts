@@ -42,7 +42,7 @@ const byOrderThenName = (
 
 /**
  * Calendar page loader. `searchParams` are the raw URL params
- * (?view=day|week&date=YYYY-MM-DD&staff=<id>); anything invalid falls back to
+ * (?view=day|list|week&date=YYYY-MM-DD&staff=<id>); anything invalid falls back to
  * the default (day, today, all staff). Runs with the owner's RLS session and
  * filters every query by the owner's shop id as well.
  */
@@ -59,6 +59,9 @@ export async function getCalendar(
   const query = parseCalendarQuery(searchParams, today);
   const dates = calendarDates(query.view, query.date);
   const { from, to } = dateRangeInstants(dates, tz);
+  // Bookings are always loaded for the whole week: the day strip shows a count per day.
+  const weekDates = calendarDates("week", query.date);
+  const weekRange = dateRangeInstants(weekDates, tz);
   const db = await userDb();
 
   const [staffRes, servicesRes, bookingsRes] = await Promise.all([
@@ -74,8 +77,10 @@ export async function getCalendar(
         "id, staff_id, service_id, customer_name, customer_phone, start_at, end_at, price_gel, status, source",
       )
       .eq("shop_id", shop.id)
-      .lt("start_at", to.toISOString())
-      .gt("end_at", from.toISOString())
+      // The calendar never shows cancelled bookings (they free their slot).
+      .neq("status", "cancelled")
+      .lt("start_at", weekRange.to.toISOString())
+      .gt("end_at", weekRange.from.toISOString())
       .order("start_at", { ascending: true })
       // Far above any real week; keeps the query bounded (PostgREST max_rows).
       .limit(CALENDAR_MAX_BOOKINGS)
@@ -87,16 +92,28 @@ export async function getCalendar(
   }
 
   const allStaff = staffRes.data ?? [];
-  // An unknown staff id in the URL (other shop, deleted) means "all staff".
-  if (query.staffId && !allStaff.some((s) => s.id === query.staffId)) delete query.staffId;
+  const allRows = bookingsRes.data ?? [];
+  // Compare as instants: Postgres returns "+00:00", toISOString() "Z".
+  const inRange = (b: BookingRow) => new Date(b.start_at) < to && new Date(b.end_at) > from;
+  const withBookings = new Set(allRows.filter(inRange).map((b) => b.staff_id));
+  const options = allStaff.filter((s) => s.active || withBookings.has(s.id)).sort(byOrderThenName);
+  // Keep only hidden ids that are options (unknown = other shop or deleted);
+  // hiding everybody would show an empty calendar, so that means nobody hidden.
+  const hidden = new Set((query.hidden ?? []).filter((id) => options.some((s) => s.id === id)));
+  if (hidden.size === 0 || hidden.size >= options.length) delete query.hidden;
+  else query.hidden = [...hidden];
+  if (!query.hidden) hidden.clear();
 
-  const bookingRows = (bookingsRes.data ?? []).filter(
-    (b) => !query.staffId || b.staff_id === query.staffId,
-  );
-  const withBookings = new Set(bookingRows.map((b) => b.staff_id));
-  const shown = allStaff
-    .filter((s) => (query.staffId ? s.id === query.staffId : s.active || withBookings.has(s.id)))
-    .sort(byOrderThenName);
+  const weekRows = allRows.filter((b) => !hidden.has(b.staff_id));
+  const counts = new Map<string, number>();
+  for (const b of weekRows) {
+    const day = localDateOf(new Date(b.start_at), tz);
+    counts.set(day, (counts.get(day) ?? 0) + 1);
+  }
+  const week = weekDates.map((date) => ({ date, count: counts.get(date) ?? 0 }));
+  // Rows overlapping the shown range only.
+  const bookingRows = weekRows.filter(inRange);
+  const shown = options.filter((s) => !hidden.has(s.id));
   const shownIds = shown.map((s) => s.id);
 
   const [hoursRes, timeOffRes] = shownIds.length
@@ -171,7 +188,8 @@ export async function getCalendar(
     source: b.source,
   }));
 
-  return { query, dates, today, staff, bookings };
+  const staffOptions = options.map((s) => ({ id: s.id, name: s.name, photoUrl: s.photo_url }));
+  return { query, dates, week, today, staffOptions, staff, bookings };
 }
 
 /**

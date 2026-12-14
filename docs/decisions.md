@@ -475,3 +475,26 @@ LOCKED`) **before** the app sends. A failed send is logged by the app and not re
   from Frankfurt either way. Measured after the move: a request with one database query is
   ~20–50 ms slower than one without (it was ~400 ms with Mumbai). If the Supabase project ever
   moves, move this region with it; check a project's region with `npx supabase projects list`.
+
+### D-44 Keep the custom calendar; redesign it phone-first (2026-12-14)
+
+- **Context:** The owner calendar was a custom day grid + week cards, sized for desktop: on a
+  375 px phone only about two staff columns fitted, the page opened at the top of the day instead
+  of now, one stray tap while scrolling opened the booking form, and there was no quick "who is
+  next" list. Libraries were compared: FullCalendar (resource/staff columns are paid Premium),
+  react-big-calendar (desktop-first, heavy), Schedule-X (resource view paid), Bryntum/DayPilot
+  (commercial). None fits "free, mobile-first, Georgian, staff columns, our booking rules".
+- **Decision:** Keep the custom calendar and redesign it for phones: a Day / List / Week switch,
+  a swipeable week strip with booking dots (`DayStrip`), narrower day columns so three staff
+  fit, auto-scroll to now, two-step add (tap → "+ time" chip → tap), an agenda list
+  (`AgendaList`), and compact week rows with a fullness bar on phones. Desktop keeps the grid
+  and week cards. No new dependency. Navigation inside the calendar runs as a React transition with a
+  loading bar and dimmed content (`calendar-nav.tsx`), because each day change waits for the
+  server and nothing on screen reacted before. The staff filter became show/hide toggles
+  (`?hide=`): picking one person used to drop everybody else, chips included, so switching to
+  another person needed a detour through "All"; now every chip stays and each one only hides or
+  shows its own column. Cancelled bookings are no longer shown at all (the user's call,
+  2026-12-14): the loader skips them, and the "show cancelled" toggle was removed.
+- **Consequence:** `CalendarData` gained `week` (per-day counts), so `getCalendar` always
+  reads a full week of bookings; cheap at one shop's volume. Swipe is touch-only; drag-to-move
+  bookings is not built (status actions stay in `BookingSheet`).

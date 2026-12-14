@@ -22,8 +22,8 @@ export function mondayOf(date: LocalDate): LocalDate {
 }
 
 /** Local dates shown by the calendar: the day itself, or Monday..Sunday of its week. */
-export function calendarDates(view: "day" | "week", date: LocalDate): LocalDate[] {
-  if (view === "day") return [date];
+export function calendarDates(view: "day" | "list" | "week", date: LocalDate): LocalDate[] {
+  if (view !== "week") return [date];
   const monday = mondayOf(date);
   return Array.from({ length: 7 }, (_, i) => addDays(monday, i));
 }

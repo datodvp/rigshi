@@ -19,7 +19,7 @@ Keep this in sync with the milestone checklist in `/README.md`.
 Done. See features/shop-dashboard.md:
 
 - login;
-- day and week calendar per staff member;
+- day, list and week calendar per staff member (redesigned phone-first, D-44);
 - manual bookings and booking status actions;
 - services, staff, working hours and time off;
 - settings with logo upload, plus staff photos.
